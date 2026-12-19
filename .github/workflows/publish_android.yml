@@ -1,0 +1,156 @@
+name: Publish Android
+
+on:
+  push:
+    branches:
+      - 'release'
+      - 'release-android'
+  workflow_dispatch:
+    inputs:
+      rooted_only:
+        description: Build and publish only the full privileged app/module
+        type: boolean
+        default: false
+
+# Pinned so a stable-channel release cannot change the toolchain under us:
+# 3.47.2 raised Flutter's Gradle/AGP/Kotlin minimums from warnings to errors
+# and broke the 2.2.4 Android build. Bump deliberately, with a build to check.
+env:
+  FLUTTER_VERSION: 3.47.2
+  # Where GmPlugin fetches a GM card's PSK; not a secret. Builds without it
+  # still compile and run, using only PSKs already cached on the device.
+  GM_PSK_URL: https://key.9esim.com/psk
+  # Sentry client key; public by design, like any shipped DSN. Only the 9eSIM
+  # build is given it, and the app ignores it in every other build.
+  SENTRY_DSN: https://7e09471da611983f516ee20eae1543d7@sentry.nekoko.it/7
+
+jobs:
+  build-and-publish:
+    name: Build ${{ matrix.variant }}
+    # Self-hosted: never let a fork run this.
+    if: github.repository == 'iebb/NekokoLPA2-branding'
+    runs-on: self-hosted
+    env:
+      NLPA_ANDROID_SIGNING_CREDENTIALS_JSON: ${{ secrets.ANDROID_SIGNING_CREDENTIALS_JSON }}
+    strategy:
+      fail-fast: false
+      max-parallel: 5  # Run all variants in parallel
+      matrix:
+        include: ${{ fromJSON(inputs.rooted_only && '[{"variant":"privileged","play_target":""}]' || '[{"variant":"std","play_target":"--std"},{"variant":"multi","play_target":""},{"variant":"sekiu","play_target":""},{"variant":"esim9","play_target":"--esim9"},{"variant":"privileged","play_target":""}]') }}
+
+    steps:
+      - name: Trust workspace dirs (self-hosted runner runs as root)
+        run: git config --global --add safe.directory '*'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      # The QRTR reader's native library is Rust, built by cargokit inside the
+      # Gradle build, and flutter_rust_bridge needs Rust 1.89 or later.
+      - name: Set up Rust
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          fi
+          rustup update stable --no-self-update
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Install System Dependencies
+        run: |
+          if command -v apt-get &> /dev/null; then
+            sudo apt-get update && sudo apt-get install -y zip
+          fi
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('NekokoLPA2/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.SSH_KEY }}
+          submodules: true
+          fetch-depth: 2
+          
+
+      # The keystores are encrypted Actions secrets, never files in the repository.
+      - name: Restore keystores
+        env:
+          ANDROID_KEYSTORE_9ESIM_JKS: ${{ secrets.ANDROID_KEYSTORE_9ESIM_JKS }}
+          ANDROID_KEYSTORE_COMMUNITY_JKS: ${{ secrets.ANDROID_KEYSTORE_COMMUNITY_JKS }}
+          ANDROID_KEYSTORE_SAKURA_JKS: ${{ secrets.ANDROID_KEYSTORE_SAKURA_JKS }}
+          ANDROID_KEYSTORE_WENZIWANKACOMMUNITYKEY_JKS: ${{ secrets.ANDROID_KEYSTORE_WENZIWANKACOMMUNITYKEY_JKS }}
+          ANDROID_KEYSTORE_NEKOKOBEEF_PFX: ${{ secrets.ANDROID_KEYSTORE_NEKOKOBEEF_PFX }}
+        run: ./scripts/restore_keystores.sh
+
+      # The app is the public NekokoLPA2 submodule; this lays the
+      # branding and release scripts over it.
+      - name: Lay the private overlay over the app
+        shell: bash
+        run: ./scripts/assemble.sh --copy
+
+      - name: Get Flutter Dependencies
+        run: |
+          cd NekokoLPA2
+          flutter pub get
+
+      - name: Verify release version
+        working-directory: NekokoLPA2
+        run: flutter test --no-pub test/version_matches_pubspec_test.dart
+
+      - name: Build and Package
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x publish_android.sh
+          ./publish_android.sh --${{ matrix.variant }}
+
+      # Everything above builds and attaches artifacts; only this step ships to
+      # users. It goes straight to the production track, so it is opt-out by
+      # marker: put [skip-play] in the release commit subject to build and
+      # publish artifacts without shipping. public_sync sets that marker so its
+      # weekly rebuild refreshes builds without releasing on its own.
+      - name: Prepare Play credentials
+        if: ${{ matrix.play_target != '' && !contains(github.event.head_commit.message, '[skip-play]') }}
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/prepare_play_credentials.py
+
+      - name: Publish to Google Play
+        if: ${{ matrix.play_target != '' && !contains(github.event.head_commit.message, '[skip-play]') }}
+        env:
+          GOOGLE_PLAY_TRACK: production
+        run: |
+          chmod +x publish_play.sh
+          ./publish_play.sh ${{ matrix.play_target }}
+
+      - name: Update Update-Server Metadata
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          UPDATE_WORKER_URL: ${{ secrets.UPDATE_WORKER_URL }}
+          UPDATE_WORKER_KEY: ${{ secrets.UPDATE_WORKER_KEY }}
+        run: |
+          chmod +x scripts/publish_update_metadata.sh
+          ./scripts/publish_update_metadata.sh ${{ matrix.variant }}
+
+      - name: Remove temporary credentials
+        if: always()
+        run: |
+          rm -f NekokoLPA2/android/key.properties private/android/key.properties
+          ./scripts/restore_keystores.sh --cleanup
+          python3 scripts/prepare_play_credentials.py --cleanup

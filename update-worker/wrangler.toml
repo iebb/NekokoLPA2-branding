@@ -1,0 +1,13 @@
+name = "update-worker"
+main = "src/index.ts"
+compatibility_date = "2024-10-22"
+compatibility_flags = [ "nodejs_compat" ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nekokolpa-updates"
+database_id = "dced8fd6-9399-4d8e-861e-d88a51b691fa"
+
+[vars]
+# MONGODB was here previously
+# ACCESS_KEY is an encrypted deployment secret.

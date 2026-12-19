@@ -1,0 +1,82 @@
+{
+  "keys": {
+    "community": {
+      "keystore": "signer/community.jks",
+      "store_type": null
+    },
+    "sakura": {
+      "keystore": "signer/sakura.jks",
+      "store_type": null
+    },
+    "9esim": {
+      "keystore": "signer/9esim.jks",
+      "store_type": null
+    },
+    "wenziwanka": {
+      "keystore": "signer/WenZiWanKaCommunityKey.jks",
+      "store_type": null
+    },
+    "nekokobeef": {
+      "keystore": "signer/nekokobeef.pfx",
+      "store_type": "PKCS12"
+    }
+  },
+  "variants": [
+    [
+      "ee.nekoko.nlpa.flavor1",
+      "Android (apk)",
+      [
+        "9esim"
+      ],
+      "9eSIM Signature with 9eSIM features"
+    ],
+    [
+      "ee.nekoko.nlpa2.multi",
+      "Android (apk)",
+      [
+        "sakura",
+        "community",
+        "9esim",
+        "wenziwanka",
+        "nekokobeef"
+      ],
+      "Multi-signer build"
+    ],
+    [
+      "ee.nekoko.nlpa2.std",
+      "Android (apk)",
+      [
+        "9esim"
+      ],
+      "9eSIM Signature"
+    ],
+    [
+      "ee.nekoko.nlpa2.sekiu",
+      "Android (apk)",
+      [
+        "community"
+      ],
+      "Community Signature"
+    ],
+    [
+      "ee.nekoko.nlpa2.open",
+      "Android (apk)",
+      [
+        "community"
+      ],
+      "Community Signature (open-source build from NekokoLPA2)"
+    ]
+  ],
+  "desktop": [
+    [
+      "ee.nekoko.nlpa2.windows",
+      "Windows",
+      "Windows desktop installer + portable zip"
+    ],
+    [
+      "ee.nekoko.nlpa2.linux",
+      "Linux",
+      "Linux tar.gz + AppImage"
+    ]
+  ]
+}

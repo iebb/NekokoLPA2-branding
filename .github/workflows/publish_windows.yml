@@ -1,0 +1,60 @@
+name: Publish Windows
+
+on:
+  push:
+    branches:
+      - 'release'
+      - 'release-windows'
+  workflow_dispatch:
+
+# Keep in step with publish_android.yml; see the note there.
+env:
+  FLUTTER_VERSION: 3.47.2
+  # Where GmPlugin fetches a GM card's PSK; not a secret. Builds without it
+  # still compile and run, using only PSKs already cached on the device.
+  GM_PSK_URL: https://key.9esim.com/psk
+
+jobs:
+  publish:
+    name: Build & Publish Windows
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.SSH_KEY }}
+          submodules: true
+          fetch-depth: 2
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+
+      # The app is the public NekokoLPA2 submodule; this lays the
+      # branding and release scripts over it.
+      - name: Lay the private overlay over the app
+        shell: bash
+        run: ./scripts/assemble.sh --copy
+
+      - name: Get Dependencies
+        run: |
+          cd NekokoLPA2
+          flutter pub get
+
+      - name: Build and Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          UPDATE_WORKER_URL: ${{ secrets.UPDATE_WORKER_URL }}
+          UPDATE_WORKER_KEY: ${{ secrets.UPDATE_WORKER_KEY }}
+        run: |
+          # The script expects ISCC at C:\Program Files (x86)\Inno Setup 6\ISCC.exe
+          # This is the default location on windows-latest images.
+          ./publish_windows_github.ps1

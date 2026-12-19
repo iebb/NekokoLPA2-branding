@@ -1,0 +1,10 @@
+#!/bin/bash
+# Tracked hook. Enable with: scripts/install_hooks.sh
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+
+# Always cheap, always offline, and catches the edits Crowdin would silently
+# discard. The strings live in NekokoLPA2/; the Crowdin Sync workflow uploads
+# and downloads whenever the NekokoLPA2 pointer moves.
+python3 "$repo_root/scripts/check_l10n.py" || exit 1

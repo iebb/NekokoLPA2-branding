@@ -1,0 +1,65 @@
+{
+  "esim9": {
+    "logo": "assets/logo-esim9.png",
+    "icon_path": "../icons/icon-9esim-v2",
+    "bundle_id": "com.9esim.nlpa",
+    "app_name": "9eSIM",
+    "development_team": "465NH4KUMT"
+  },
+  "multi": {
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-multi",
+    "bundle_id": "com.nekoko.lpa.multi",
+    "app_name": "NLPA M",
+    "development_team": "9733K94JUG"
+  },
+  "sekiu": {
+    "logo": "assets/logo-sekiu.png",
+    "icon_path": "../icons/icon-sekiu",
+    "bundle_id": "com.nekoko.lpa.sekiu",
+    "app_name": "NLPA Community",
+    "development_team": "9733K94JUG"
+  },
+  "yellow": {
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-yellow",
+    "bundle_id": "com.nekoko.lpa.yellow",
+    "app_name": "NLPA Yellow",
+    "development_team": "9733K94JUG"
+  },
+  "privileged": {
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-blue",
+    "bundle_id": "com.nekoko.lpa.privileged",
+    "app_name": "NLPA Pro",
+    "development_team": "9733K94JUG"
+  },
+  "std": {
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-blue",
+    "bundle_id": "ee.nekoko.nlpa2",
+    "app_name": "NekokoLPA",
+    "development_team": "9733K94JUG"
+  },
+  "store": {
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-blue",
+    "bundle_id": "ee.nekoko.nlpa2",
+    "app_name": "NekokoLPA",
+    "development_team": "9733K94JUG"
+  },
+  "community": {
+    "logo": "assets/logo-sekiu.png",
+    "icon_path": "../icons/icon-sekiu",
+    "bundle_id": "ee.nekoko.nlpa2.sekiu",
+    "app_name": "NekokoLPA 2 Community",
+    "development_team": "9733K94JUG"
+  },
+  "qitta": {
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-yellow",
+    "bundle_id": "ee.nekoko.qitta",
+    "app_name": "Qitta",
+    "development_team": "9733K94JUG"
+  }
+}

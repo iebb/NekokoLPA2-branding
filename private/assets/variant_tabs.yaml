@@ -1,0 +1,53 @@
+
+variants:
+  std:
+    tabs:
+      - title: "Discover"
+        url: "https://euicc.info/"
+        icon: "web"
+        label: "Discover"
+        toggleAllowed: true
+        enabledByDefault: true
+
+  esim9:
+    tabs:
+      - title: "esim.cc"
+        url: "https://esim.cc/"
+        icon: "language"
+        label: "Data"
+        toggleAllowed: false
+        enabledByDefault: true
+
+      - title: "9eSIM Store"
+        url: "https://9es.im/"
+        icon: "shopping_cart"
+        label: "9eSIM"
+        toggleAllowed: false
+        enabledByDefault: true
+
+  privileged:
+    tabs:
+      - title: "Discover"
+        url: "https://euicc.info/"
+        icon: "web"
+        label: "Discover"
+        toggleAllowed: true
+        enabledByDefault: true
+
+  sekiu:
+    tabs:
+      - title: "Discover"
+        url: "https://euicc.info/"
+        icon: "web"
+        label: "Discover"
+        toggleAllowed: true
+        enabledByDefault: true
+
+  multi:
+    tabs:
+      - title: "Discover"
+        url: "https://euicc.info/"
+        icon: "web"
+        label: "Discover"
+        toggleAllowed: true
+        enabledByDefault: true

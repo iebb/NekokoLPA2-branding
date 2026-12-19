@@ -1,0 +1,60 @@
+name: Validate signing credentials
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'NekokoLPA2'
+      - '.github/workflows/validate_signing.yml'
+      - '.github/workflows/publish_android.yml'
+      - 'private/scripts/signing_credentials.py'
+      - 'private/scripts/build.py'
+      - 'scripts/prepare_play_credentials.py'
+      - 'scripts/validate_signing_credentials.py'
+      - 'test_release/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.repository == 'iebb/NekokoLPA2-branding'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          ssh-key: ${{ secrets.SSH_KEY }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - name: Test credential loading and APK signing helpers
+        run: |
+          python3 -m unittest discover -s test_release -v
+          cd NekokoLPA2
+          python3 -m unittest discover -s test_release -v
+      # The keystores are encrypted Actions secrets, never files in the repository.
+      - name: Restore keystores
+        env:
+          ANDROID_KEYSTORE_9ESIM_JKS: ${{ secrets.ANDROID_KEYSTORE_9ESIM_JKS }}
+          ANDROID_KEYSTORE_COMMUNITY_JKS: ${{ secrets.ANDROID_KEYSTORE_COMMUNITY_JKS }}
+          ANDROID_KEYSTORE_SAKURA_JKS: ${{ secrets.ANDROID_KEYSTORE_SAKURA_JKS }}
+          ANDROID_KEYSTORE_WENZIWANKACOMMUNITYKEY_JKS: ${{ secrets.ANDROID_KEYSTORE_WENZIWANKACOMMUNITYKEY_JKS }}
+          ANDROID_KEYSTORE_NEKOKOBEEF_PFX: ${{ secrets.ANDROID_KEYSTORE_NEKOKOBEEF_PFX }}
+        run: ./scripts/restore_keystores.sh
+
+      - name: Check existing keys and encrypted Secrets without publishing
+        env:
+          NLPA_ANDROID_SIGNING_CREDENTIALS_JSON: ${{ secrets.ANDROID_SIGNING_CREDENTIALS_JSON }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 scripts/validate_signing_credentials.py
+          python3 scripts/prepare_play_credentials.py
+      - name: Remove temporary credentials
+        if: always()
+        run: |
+          rm -f NekokoLPA2/android/key.properties
+          python3 scripts/prepare_play_credentials.py --cleanup
+          ./scripts/restore_keystores.sh --cleanup

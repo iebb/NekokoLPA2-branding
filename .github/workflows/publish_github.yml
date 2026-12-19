@@ -1,0 +1,31 @@
+name: Publish GitHub Release
+on:
+  push:
+    branches:
+      - 'release'
+  workflow_dispatch:
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.SSH_KEY }}
+          submodules: true
+          fetch-depth: 2
+
+      - name: Create Release
+        env:
+          NLPA_ANDROID_SIGNING_CREDENTIALS_JSON: ${{ secrets.ANDROID_SIGNING_CREDENTIALS_JSON }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          UPDATE_WORKER_URL: ${{ secrets.UPDATE_WORKER_URL }}
+          UPDATE_WORKER_KEY: ${{ secrets.UPDATE_WORKER_KEY }}
+        run: |
+          chmod +x ./publish_github.sh
+          ./publish_github.sh

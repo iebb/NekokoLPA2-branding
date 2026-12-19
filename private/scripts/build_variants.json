@@ -1,0 +1,62 @@
+[
+  {
+    "suffix": "sekiu",
+    "name": "NLPA S",
+    "package": "ee.nekoko.nlpa2.sekiu",
+    "key_configs": [
+      {
+        "ks": "signer/community.jks"
+      }
+    ],
+    "icon_dir": "icons/icon-sekiu/android/res",
+    "logo_file": "NekokoLPA2/assets/logo_sekiu.png"
+  },
+  {
+    "suffix": "multi",
+    "name": "NLPA M",
+    "package": "ee.nekoko.nlpa2.multi",
+    "key_configs": [
+      {
+        "ks": "signer/sakura.jks"
+      },
+      {
+        "ks": "signer/community.jks"
+      },
+      {
+        "ks": "signer/9esim.jks"
+      },
+      {
+        "ks": "signer/WenZiWanKaCommunityKey.jks"
+      },
+      {
+        "ks": "signer/nekokobeef.pfx"
+      }
+    ],
+    "icon_dir": "icons/icon-multi/android/res",
+    "logo_file": "NekokoLPA2/assets/logo_multi.png"
+  },
+  {
+    "suffix": "esim9",
+    "name": "9eSIM",
+    "package": "ee.nekoko.nlpa.flavor1",
+    "key_configs": [
+      {
+        "ks": "signer/9esim.jks"
+      }
+    ],
+    "icon_dir": "icons/icon-9esim-v2/android/res",
+    "logo_file": "NekokoLPA2/assets/logo_9esim.png"
+  },
+  {
+    "suffix": "store",
+    "name": "NekokoLPA",
+    "package": "ee.nekoko.nlpa",
+    "key_configs": [
+      {
+        "ks": "signer/community.jks"
+      }
+    ],
+    "icon_dir": "android/app/src/main/res",
+    "logo_file": "NekokoLPA2/assets/logo-std.png"
+  }
+]

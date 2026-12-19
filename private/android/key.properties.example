@@ -1,0 +1,12 @@
+# Copy this file to android/key.properties for local release signing.
+# Do not commit real signing files or passwords.
+
+community.storeFile=/absolute/path/to/community.jks
+community.storePassword=
+community.keyAlias=community
+community.keyPassword=
+
+esim9.storeFile=/absolute/path/to/esim9.jks
+esim9.storePassword=
+esim9.keyAlias=key0
+esim9.keyPassword=

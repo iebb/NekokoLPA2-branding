@@ -1,0 +1,14 @@
+{
+    "name": "update-worker",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "deploy": "wrangler deploy",
+        "dev": "wrangler dev"
+    },
+    "devDependencies": {
+        "@cloudflare/workers-types": "^4.20241022.0",
+        "mongodb": "^7.1.0",
+        "wrangler": "^3.83.0"
+    }
+}

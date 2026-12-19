@@ -1,0 +1,82 @@
+name: Publish Linux
+
+on:
+  push:
+    branches:
+      - 'release'
+      - 'release-linux'
+  workflow_dispatch:
+
+# Keep in step with publish_android.yml; see the note there.
+env:
+  FLUTTER_VERSION: 3.47.2
+  # Where GmPlugin fetches a GM card's PSK; not a secret. Builds without it
+  # still compile and run, using only PSKs already cached on the device.
+  GM_PSK_URL: https://key.9esim.com/psk
+
+jobs:
+  build-and-publish:
+    name: Build Linux ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [std]
+
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Install System Dependencies
+        run: |
+          if command -v apt-get &> /dev/null; then
+            sudo apt-get update && sudo apt-get install -y zip tar libgtk-3-dev libblkid-dev liblzma-dev libgcrypt20-dev wget fuse libcurl4-openssl-dev libsecret-1-dev
+            # Install appimagetool
+            sudo wget https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /usr/local/bin/appimagetool
+            sudo chmod +x /usr/local/bin/appimagetool
+          fi
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('NekokoLPA2/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.SSH_KEY }}
+          submodules: true
+          fetch-depth: 2
+          
+
+      # The app is the public NekokoLPA2 submodule; this lays the
+      # branding and release scripts over it.
+      - name: Lay the private overlay over the app
+        shell: bash
+        run: ./scripts/assemble.sh --copy
+
+      - name: Get Flutter Dependencies
+        run: |
+          cd NekokoLPA2
+          flutter pub get
+
+      - name: Build and Package
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          UPDATE_WORKER_URL: ${{ secrets.UPDATE_WORKER_URL }}
+          UPDATE_WORKER_KEY: ${{ secrets.UPDATE_WORKER_KEY }}
+        run: |
+          chmod +x publish_linux.sh
+          ./publish_linux.sh --${{ matrix.variant }}

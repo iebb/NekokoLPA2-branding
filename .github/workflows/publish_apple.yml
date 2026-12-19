@@ -1,0 +1,101 @@
+name: Publish Apple
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: App Store targets
+        type: choice
+        default: all
+        options:
+          - all
+          - NEKOKO_IOS
+          - NEKOKO_MACOS
+          - ESIM9_IOS
+      action:
+        description: Verify signing, upload to App Store Connect, or submit for review
+        type: choice
+        default: verify
+        options:
+          - verify
+          - upload
+          - submit
+      whats_new:
+        description: Release notes (required for submit)
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  GM_PSK_URL: https://key.9esim.com/psk
+
+jobs:
+  apple:
+    if: github.ref == 'refs/heads/master'
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(inputs.target == 'all' && '["NEKOKO_IOS","NEKOKO_MACOS","ESIM9_IOS"]' || format('["{0}"]', inputs.target)) }}
+    concurrency:
+      group: publish-apple-${{ matrix.target }}
+
+    steps:
+      - name: Check release inputs
+        env:
+          PUBLISH_ACTION: ${{ inputs.action }}
+          WHATS_NEW: ${{ inputs.whats_new }}
+        run: |
+          if [[ "$PUBLISH_ACTION" == submit && -z "${WHATS_NEW//[[:space:]]/}" ]]; then
+            echo "::error::Enter release notes to submit for review."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.2
+
+      - uses: actions/setup-go@v5
+        if: matrix.target != 'NEKOKO_MACOS'
+        with:
+          go-version-file: NekokoLPA2/mobilecore/go.mod
+          cache-dependency-path: NekokoLPA2/mobilecore/go.sum
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Assemble app
+        run: ./scripts/assemble.sh --copy
+
+      - name: Build archive
+        env:
+          APPLE_TARGET: ${{ matrix.target }}
+        run: python3 scripts/publish_apple.py build
+
+      - name: Sign and verify store package
+        env:
+          APPLE_TARGET: ${{ matrix.target }}
+          APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', matrix.target)] }}
+        run: python3 scripts/publish_apple.py export
+
+      - name: Install App Store Connect client dependency
+        if: inputs.action != 'verify'
+        run: python3 -m pip install 'PyJWT[crypto]==2.10.1'
+
+      - name: Upload or submit for review
+        if: inputs.action != 'verify'
+        env:
+          APPLE_TARGET: ${{ matrix.target }}
+          APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', matrix.target)] }}
+          PUBLISH_ACTION: ${{ inputs.action }}
+          WHATS_NEW: ${{ inputs.whats_new }}
+        run: python3 scripts/publish_apple.py "$PUBLISH_ACTION"

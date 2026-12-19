@@ -1,0 +1,97 @@
+name: Public Sync
+
+# Points the NekokoLPA2 submodule at public master (scripts/update_public.sh),
+# so whatever is merged there reaches the private builds. Daily and on demand.
+# The move is pushed to master only when the app, with the private overlay
+# laid over it, still analyzes and tests clean; otherwise the job fails and
+# the pointer stays where it was.
+#
+# On Sundays a master that has moved past `release` is also built: it goes to
+# `release` under a [skip-play] commit, which runs the publish workflows to
+# refresh the release artifacts without shipping to Google Play. Shipping
+# stays a deliberate ci.sh release.
+#
+# Pushes go through the checkout's SSH key, so they trigger the downstream
+# workflows; pushes made with GITHUB_TOKEN would not.
+
+on:
+  schedule:
+    - cron: '30 3 * * *'  # daily sync
+    - cron: '0 4 * * 0'   # Sunday sync and rebuild
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: "Also rebuild the release artifacts ([skip-play])"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-sync
+  cancel-in-progress: false
+
+# Keep in step with publish_android.yml.
+env:
+  FLUTTER_VERSION: 3.47.2
+
+jobs:
+  sync:
+    name: Point NekokoLPA2 at public master
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          ssh-key: ${{ secrets.SSH_KEY }}
+          fetch-depth: 0
+          submodules: true
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      - name: Move the pointer
+        id: move
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before=$(git rev-parse HEAD)
+          ./scripts/update_public.sh
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then
+            echo "moved=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "moved=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Analyze and test with the branding overlay
+        if: steps.move.outputs.moved == 'true'
+        run: |
+          ./scripts/assemble.sh --copy
+          cd NekokoLPA2
+          flutter pub get
+          dart analyze
+          flutter test
+
+      - name: Push master
+        if: steps.move.outputs.moved == 'true'
+        run: git push origin HEAD:master
+
+      - name: Rebuild release artifacts
+        if: github.event.schedule == '0 4 * * 0' || inputs.rebuild
+        run: |
+          git fetch --quiet origin release
+          if git merge-base --is-ancestor HEAD origin/release && [ "${{ inputs.rebuild }}" != "true" ]; then
+            echo "release already has master; nothing to rebuild."
+            exit 0
+          fi
+          # [skip-play] is load-bearing: publish_android.yml reads it to leave
+          # the production track alone.
+          git checkout -B release
+          git commit --quiet --allow-empty \
+            -m "chore: weekly rebuild of $(git rev-parse --short HEAD) [skip-play]"
+          git push --force origin release
