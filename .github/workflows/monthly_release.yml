@@ -1,0 +1,118 @@
+name: Monthly Release
+
+# Ships a release on the first of the month when master gained commits since
+# the last shipped version tag: bumps the build number in public NekokoLPA2,
+# points this repository at the bump, and force-pushes master to `release`,
+# which runs the publish workflows. The release commit carries no [skip-play],
+# so Android goes to Google Play. The bump has no changelog entry, so the
+# GitHub release gets the generic notes until one is written.
+#
+# A deliberate ci.sh release stays possible at any time; the version tag it
+# creates becomes the next month's baseline. With no commits since that tag,
+# this job stops at the gate and ships nothing.
+#
+# Pushes go through the checkout's SSH key here and GH_PAT in NekokoLPA2, so
+# they trigger the downstream workflows; GITHUB_TOKEN pushes would not.
+
+on:
+  schedule:
+    - cron: '0 5 1 * *'  # after the 03:30 Public Sync has moved the pointer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Shares Public Sync's group: both commit to master and push release.
+concurrency:
+  group: public-sync
+  cancel-in-progress: false
+
+# Keep in step with publish_android.yml.
+env:
+  FLUTTER_VERSION: 3.47.2
+
+jobs:
+  release:
+    name: Bump and ship when master moved
+    if: github.repository == 'iebb/NekokoLPA2-branding'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          ssh-key: ${{ secrets.SSH_KEY }}
+          fetch-depth: 0
+          submodules: true
+
+      - name: Stop when nothing landed since the last release
+        id: gate
+        run: |
+          last=$(git describe --tags --match 'v*' --abbrev=0 2>/dev/null || true)
+          if [ -n "$last" ] && [ "$(git rev-list "$last..HEAD" --count)" -eq 0 ]; then
+            echo "master has no commits since $last; not releasing."
+            echo "ship=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "releasing: master moved since ${last:-the repository started (no version tag yet)}"
+            echo "ship=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A pointer deliberately held back (yesterday's Public Sync failed its
+      # tests) must not ship; fail loudly instead.
+      - name: Refuse while the pointer is behind public master
+        if: steps.gate.outputs.ship == 'true'
+        run: ./scripts/update_public.sh --check
+
+      - name: Set up Flutter
+        if: steps.gate.outputs.ship == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+
+      # Committed before the overlay is copied in, so only the bump can be
+      # staged; nothing is pushed yet.
+      - name: Bump the build number
+        if: steps.gate.outputs.ship == 'true'
+        id: bump
+        run: |
+          git -C NekokoLPA2 config user.name "github-actions[bot]"
+          git -C NekokoLPA2 config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ./bump.sh
+          version=$(grep '^version:' NekokoLPA2/pubspec.yaml | sed 's/version: //')
+          git -C NekokoLPA2 add pubspec.yaml lib/version.dart
+          git -C NekokoLPA2 commit -m "chore: bump version to $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Analyze and test with the branding overlay
+        if: steps.gate.outputs.ship == 'true'
+        run: |
+          ./scripts/assemble.sh --copy
+          cd NekokoLPA2
+          flutter pub get
+          dart analyze
+          flutter test
+
+      # Fails rather than force-pushes if something (the Crowdin bot) landed
+      # on public master since the pointer check; rerun the job after Public
+      # Sync has caught up.
+      - name: Push the bump to NekokoLPA2
+        if: steps.gate.outputs.ship == 'true'
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          git -C NekokoLPA2 push \
+            "https://x-access-token:${GH_PAT}@github.com/iebb/NekokoLPA2.git" \
+            HEAD:master
+
+      - name: Point this repository at the bump and ship
+        if: steps.gate.outputs.ship == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add NekokoLPA2
+          git commit -m "chore: point NekokoLPA2 at $(git -C NekokoLPA2 rev-parse --short HEAD)" \
+            -m "- chore: bump version to ${{ steps.bump.outputs.version }} (github-actions[bot])"
+          git push origin HEAD:master
+          git checkout -B release
+          git push --force origin release
