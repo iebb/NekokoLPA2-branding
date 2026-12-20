@@ -8,6 +8,7 @@ on:
 jobs:
   release:
     name: Create GitHub Release
+    if: github.repository == 'iebb/NekokoLPA2-branding'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -20,6 +21,17 @@ jobs:
           submodules: true
           fetch-depth: 2
 
+      # The release notes list each keystore's certificate SHA-1, read with
+      # keytool; the keystores are encrypted Actions secrets.
+      - name: Restore keystores
+        env:
+          ANDROID_KEYSTORE_9ESIM_JKS: ${{ secrets.ANDROID_KEYSTORE_9ESIM_JKS }}
+          ANDROID_KEYSTORE_COMMUNITY_JKS: ${{ secrets.ANDROID_KEYSTORE_COMMUNITY_JKS }}
+          ANDROID_KEYSTORE_SAKURA_JKS: ${{ secrets.ANDROID_KEYSTORE_SAKURA_JKS }}
+          ANDROID_KEYSTORE_WENZIWANKACOMMUNITYKEY_JKS: ${{ secrets.ANDROID_KEYSTORE_WENZIWANKACOMMUNITYKEY_JKS }}
+          ANDROID_KEYSTORE_NEKOKOBEEF_PFX: ${{ secrets.ANDROID_KEYSTORE_NEKOKOBEEF_PFX }}
+        run: ./scripts/restore_keystores.sh
+
       - name: Create Release
         env:
           NLPA_ANDROID_SIGNING_CREDENTIALS_JSON: ${{ secrets.ANDROID_SIGNING_CREDENTIALS_JSON }}
@@ -29,3 +41,7 @@ jobs:
         run: |
           chmod +x ./publish_github.sh
           ./publish_github.sh
+
+      - name: Remove keystores
+        if: always()
+        run: ./scripts/restore_keystores.sh --cleanup
