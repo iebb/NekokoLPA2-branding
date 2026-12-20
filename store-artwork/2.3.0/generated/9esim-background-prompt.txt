@@ -1,0 +1,8 @@
+Use case: ads-marketing
+Asset type: a premium abstract raster background for 9eSIM App Store screenshot compositions
+Primary request: Create one finished, highly polished editorial 3D artwork in a tall portrait 1320:2868 composition.
+Scene/backdrop: luminous icy cyan and porcelain white, with saturated cyan and deep blue details concentrated near the extreme outer edges. A subtle translucent glass SIM-chip silhouette sits partially beyond one outer edge, supported by carefully rendered flowing connection ribbons and delicate orbital forms. The glass and ceramic-like surfaces show soft studio caustics, believable refraction, restrained highlights and dimensional material craft.
+Composition/framing: keep the broad central 80 percent and upper 20 percent quiet, very pale and uncluttered, suitable for a large unchanged real app screenshot and a deterministic headline overlay added later. The decorative subject should remain subordinate and may be cropped at the border. Elegant spacing and refined art direction, not a generic flat gradient.
+Color palette: icy cyan, porcelain white, saturated cyan, deep blue.
+Constraints: no phone, no device mockup, no interface, no UI, no text, no words, no lettering, no logo, no actual 9eSIM logo, no fake badges, no hands, no people, no maps, no product claims, no watermark. Only one clean background artwork; no collage or contact sheet.
+Output: opaque background, tall portrait.

@@ -1,0 +1,22 @@
+[
+  {
+    "brand": "9esim",
+    "source": null,
+    "title": "Your eSIM profiles,\nin one place.",
+    "subtitle": "Manage profiles with a compatible reader.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/google-play-feature.png",
+    "width": 1024,
+    "height": 500,
+    "kind": "feature"
+  },
+  {
+    "brand": "std",
+    "source": null,
+    "title": "Your eSIM profiles,\nin one place.",
+    "subtitle": "Manage profiles with a compatible reader.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/google-play-feature.png",
+    "width": 1024,
+    "height": 500,
+    "kind": "feature"
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "version": "2.3.0",
+  "source_commit": "5fee74c523fa6c459b4ce1141ef2d51fcce394f3",
+  "public_overlay_commit": "7dc61a4cbd0d29c546f2c2a1a30af8a2d9b908b5",
+  "generator": "built-in ImageGen",
+  "mode": "new image generation; one background per brand; no source UI edited with AI",
+  "backgrounds": [
+    {
+      "brand": "std",
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/generated/nekokolpa-background.png",
+      "sha256": "d99bfccd3e45a2ba4d2a72a590f0f6f417b638afbb21ba66c83ff26ff7c40e72",
+      "prompt_path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/generated/nekokolpa-background-prompt.txt",
+      "prompt": "Use case: ads-marketing\nAsset type: original raster background art for NekokoLPA app-store screenshot compositions.\nCreate one refined dimensional editorial backdrop in a very tall portrait composition, approximately 1320:2868 aspect ratio. Use porcelain white and very pale blue/periwinkle, with restrained midnight-navy accents concentrated near the outer edges. Graceful soft folded glass and ceramic connection arcs curve around the outside perimeter, with two tiny warm-gold star glints subtly echoing the existing brand's gold star eyes. The middle 80% of the width and the upper 20% of the canvas must stay calm, pale, bright, uncluttered and open, to support a large real app screenshot and separately typeset exact headline. Exquisite soft studio lighting, tactile glass/porcelain surfaces, delicately dimensional shadows, elegant premium materials and a coherent highly finished look.\nNo phone, device mockup, screen, UI, text, typography, labels, badges, people, maps, product claims, mascot, cat, face, logo, watermark or border. Do not draw the cat logo; an existing exact logo will be placed later. This is background artwork only. Opaque full-canvas background.\n"
+    },
+    {
+      "brand": "9esim",
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/generated/9esim-background.png",
+      "sha256": "2f91ebbaf76c71b2cd349395f86aba2bcd5c7fa0b27e4709ed6c537fb94ad83d",
+      "prompt_path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/generated/9esim-background-prompt.txt",
+      "prompt": "Use case: ads-marketing\nAsset type: a premium abstract raster background for 9eSIM App Store screenshot compositions\nPrimary request: Create one finished, highly polished editorial 3D artwork in a tall portrait 1320:2868 composition.\nScene/backdrop: luminous icy cyan and porcelain white, with saturated cyan and deep blue details concentrated near the extreme outer edges. A subtle translucent glass SIM-chip silhouette sits partially beyond one outer edge, supported by carefully rendered flowing connection ribbons and delicate orbital forms. The glass and ceramic-like surfaces show soft studio caustics, believable refraction, restrained highlights and dimensional material craft.\nComposition/framing: keep the broad central 80 percent and upper 20 percent quiet, very pale and uncluttered, suitable for a large unchanged real app screenshot and a deterministic headline overlay added later. The decorative subject should remain subordinate and may be cropped at the border. Elegant spacing and refined art direction, not a generic flat gradient.\nColor palette: icy cyan, porcelain white, saturated cyan, deep blue.\nConstraints: no phone, no device mockup, no interface, no UI, no text, no words, no lettering, no logo, no actual 9eSIM logo, no fake badges, no hands, no people, no maps, no product claims, no watermark. Only one clean background artwork; no collage or contact sheet.\nOutput: opaque background, tall portrait.\n"
+    }
+  ],
+  "composition": "Deterministic AppKit composition using original brand logos, exact type, generated backgrounds, and unaltered native iOS Simulator screenshots of real 2.3.0 widgets. Fictional sample data from temporary capture-only entrypoint; no profile installed or hardware download attempted.",
+  "capture_device": "iPhone 17 Pro Simulator, native simctl PNG, 1206x2622",
+  "capture_sources": "capture-source/",
+  "board_id": "f0c48e83-e72f-4689-a8aa-212c1bc6cb35",
+  "exports": [
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/01-profiles.png",
+      "width": 1290,
+      "height": 2796,
+      "mode": "RGB",
+      "sha256": "8f0c2be3e2a4a1842c5c6e216904eeb46397d331815c912283fb8ffea9bad412"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/02-download.png",
+      "width": 1290,
+      "height": 2796,
+      "mode": "RGB",
+      "sha256": "7a2e0eb28d22a54a0d8d2022d4bc6938fe28079ed62f61de698fd241608d97aa"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/03-settings.png",
+      "width": 1290,
+      "height": 2796,
+      "mode": "RGB",
+      "sha256": "ac9762fafe7bea7c0febb96f9852253cdc50a7c5984c9538135c040bf9e38d0e"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/google-play-feature.png",
+      "width": 1024,
+      "height": 500,
+      "mode": "RGB",
+      "sha256": "8d40478326f0b3ceb9df68bad021b73d5b8c878945a550c0c391edf4696eb82e"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/01-profiles.png",
+      "width": 1242,
+      "height": 2688,
+      "mode": "RGB",
+      "sha256": "f7fcc39139ecf6be35d31c471980e3beef233ed23f5907b078b6e2cc5164cafa"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/02-download.png",
+      "width": 1242,
+      "height": 2688,
+      "mode": "RGB",
+      "sha256": "d4a43f0c42c54173a1c88ae5114ca85b596f2699800ac29fae966d4d364a7056"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/03-settings.png",
+      "width": 1242,
+      "height": 2688,
+      "mode": "RGB",
+      "sha256": "4200e108f36fc46d8b1b4fb27d03d18f71e182ad02321e6ea438aa35478e6e98"
+    },
+    {
+      "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/google-play-feature.png",
+      "width": 1024,
+      "height": 500,
+      "mode": "RGB",
+      "sha256": "31aad2dce3194554b12a3b65c9d51683ab1e4b5ac008f687a7ed9c295ce69ace"
+    }
+  ],
+  "delivery": {
+    "apple": "apple-artwork-state.json",
+    "google_play": "google-play-artwork-state.json",
+    "placements": "placement-review-verification.json",
+    "pixel_validation": "processed-pixel-verification.json",
+    "review_proof": "9esim-artwork-review.png"
+  }
+}

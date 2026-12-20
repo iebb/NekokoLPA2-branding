@@ -1,0 +1,67 @@
+{
+  "verified_at": "2026-10-21T15:26:33.295801+00:00",
+  "brands": {
+    "std": {
+      "version_id": "7344a13e-46e0-4e87-b10d-66bfa9f451dd",
+      "version_state": "WAITING_FOR_REVIEW",
+      "locale": "en-US",
+      "screenshots": [
+        {
+          "placement_id": "37400019-2c7e-8373-8f35-1913bc29b1ca",
+          "image_id": "5a000019-2c7e-8373-802e-aeaf01a2c009",
+          "file_name": "v2.3.0-std-01-profiles.png",
+          "asset_state": "WAITING_FOR_REVIEW",
+          "placement_state": "ACTIVE",
+          "group": "IPHONE_FACE_ID_LARGE_PROFILE"
+        },
+        {
+          "placement_id": "d5000019-2c7e-8373-8f0d-963783a99f72",
+          "image_id": "58c00019-2c7e-8373-8024-52e6e0088a9b",
+          "file_name": "v2.3.0-std-02-download.png",
+          "asset_state": "WAITING_FOR_REVIEW",
+          "placement_state": "ACTIVE",
+          "group": "IPHONE_FACE_ID_LARGE_PROFILE"
+        },
+        {
+          "placement_id": "6c000019-2c7e-8373-8f39-77501486593c",
+          "image_id": "d4800019-2c7e-8373-8016-b379732def8c",
+          "file_name": "v2.3.0-std-03-settings.png",
+          "asset_state": "WAITING_FOR_REVIEW",
+          "placement_state": "ACTIVE",
+          "group": "IPHONE_FACE_ID_LARGE_PROFILE"
+        }
+      ]
+    },
+    "9esim": {
+      "version_id": "1077c872-cde3-4dd6-bd73-67931814b948",
+      "version_state": "WAITING_FOR_REVIEW",
+      "locale": "en-US",
+      "screenshots": [
+        {
+          "placement_id": "89400019-2268-86ae-8f1d-6fbab77ca945",
+          "image_id": "46c00019-2268-86ae-8007-841badd43897",
+          "file_name": "v2.3.0-9esim-01-profiles.png",
+          "asset_state": "WAITING_FOR_REVIEW",
+          "placement_state": "ACTIVE",
+          "group": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"
+        },
+        {
+          "placement_id": "e1800019-2268-86ae-8f03-60d9cddd5097",
+          "image_id": "66400019-2268-86ae-8030-14a5c1dc8338",
+          "file_name": "v2.3.0-9esim-02-download.png",
+          "asset_state": "WAITING_FOR_REVIEW",
+          "placement_state": "ACTIVE",
+          "group": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"
+        },
+        {
+          "placement_id": "5c800019-2268-86ae-8f27-a1e91cd3103f",
+          "image_id": "71000019-2268-86ae-801e-c734861a18b3",
+          "file_name": "v2.3.0-9esim-03-settings.png",
+          "asset_state": "WAITING_FOR_REVIEW",
+          "placement_state": "ACTIVE",
+          "group": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"
+        }
+      ]
+    }
+  }
+}

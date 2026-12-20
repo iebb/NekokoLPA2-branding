@@ -1,0 +1,42 @@
+{
+  "std": {
+    "package": "ee.nekoko.nlpa",
+    "locale": "en-US",
+    "type": "featureGraphic",
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/google-play-feature.png",
+    "sha256": "31aad2dce3194554b12a3b65c9d51683ab1e4b5ac008f687a7ed9c295ce69ace",
+    "uploaded_image_id": "12188452091024714076",
+    "edit_id": "12066397967023699566",
+    "committed": true,
+    "readback_sha256": "31aad2dce3194554b12a3b65c9d51683ab1e4b5ac008f687a7ed9c295ce69ace",
+    "production_releases": [
+      {
+        "name": "589",
+        "versionCodes": [
+          "589"
+        ],
+        "status": "completed"
+      }
+    ]
+  },
+  "9esim": {
+    "package": "ee.nekoko.nlpa.flavor1",
+    "locale": "en-US",
+    "type": "featureGraphic",
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/google-play-feature.png",
+    "sha256": "8d40478326f0b3ceb9df68bad021b73d5b8c878945a550c0c391edf4696eb82e",
+    "uploaded_image_id": "1345255476892261200",
+    "edit_id": "01860360561445466289",
+    "committed": true,
+    "readback_sha256": "8d40478326f0b3ceb9df68bad021b73d5b8c878945a550c0c391edf4696eb82e",
+    "production_releases": [
+      {
+        "name": "589",
+        "versionCodes": [
+          "589"
+        ],
+        "status": "completed"
+      }
+    ]
+  }
+}

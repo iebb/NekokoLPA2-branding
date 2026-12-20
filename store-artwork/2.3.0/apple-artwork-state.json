@@ -1,0 +1,130 @@
+{
+  "std": {
+    "before": {
+      "version_id": "7344a13e-46e0-4e87-b10d-66bfa9f451dd",
+      "version": "2.3.0",
+      "state": "WAITING_FOR_REVIEW",
+      "build_id": "ef107922-4c47-4151-afae-dc05d0267bc4",
+      "build": "589"
+    },
+    "canceled_submission": "73426efb-3f08-4f4a-b12e-7ef8d6875c35",
+    "editable": {
+      "version_id": "7344a13e-46e0-4e87-b10d-66bfa9f451dd",
+      "version": "2.3.0",
+      "state": "DEVELOPER_REJECTED",
+      "build_id": "ef107922-4c47-4151-afae-dc05d0267bc4",
+      "build": "589"
+    },
+    "uploads": [
+      {
+        "id": "5a000019-2c7e-8373-802e-aeaf01a2c009",
+        "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/01-profiles.png",
+        "file_name": "v2.3.0-std-01-profiles.png",
+        "md5": "4c118454ee01c98d4c725ffe1c5dfb29",
+        "sha256": "f7fcc39139ecf6be35d31c471980e3beef233ed23f5907b078b6e2cc5164cafa",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "58c00019-2c7e-8373-8024-52e6e0088a9b",
+        "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/02-download.png",
+        "file_name": "v2.3.0-std-02-download.png",
+        "md5": "34d82babd96ba718206e5dbfecf05728",
+        "sha256": "d4a43f0c42c54173a1c88ae5114ca85b596f2699800ac29fae966d4d364a7056",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "d4800019-2c7e-8373-8016-b379732def8c",
+        "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/03-settings.png",
+        "file_name": "v2.3.0-std-03-settings.png",
+        "md5": "5502b45d9acfc79382f76b7de5b197e4",
+        "sha256": "4200e108f36fc46d8b1b4fb27d03d18f71e182ad02321e6ea438aa35478e6e98",
+        "state": "COMPLETE"
+      }
+    ],
+    "set_id": "ff95b676-c3f8-43e5-abac-032f45ffc59c",
+    "ordered_screenshot_ids": [
+      "5a000019-2c7e-8373-802e-aeaf01a2c009",
+      "58c00019-2c7e-8373-8024-52e6e0088a9b",
+      "d4800019-2c7e-8373-8016-b379732def8c"
+    ],
+    "verified": {
+      "version_id": "7344a13e-46e0-4e87-b10d-66bfa9f451dd",
+      "version": "2.3.0",
+      "state": "DEVELOPER_REJECTED",
+      "build_id": "ef107922-4c47-4151-afae-dc05d0267bc4",
+      "build": "589"
+    },
+    "after": {
+      "version_id": "7344a13e-46e0-4e87-b10d-66bfa9f451dd",
+      "version": "2.3.0",
+      "state": "WAITING_FOR_REVIEW",
+      "build_id": "ef107922-4c47-4151-afae-dc05d0267bc4",
+      "build": "589"
+    },
+    "review_submission_id": "43c60c1d-7344-4bd2-a0c4-3c2c9c54dbfc"
+  },
+  "9esim": {
+    "before": {
+      "version_id": "1077c872-cde3-4dd6-bd73-67931814b948",
+      "version": "2.3.0",
+      "state": "WAITING_FOR_REVIEW",
+      "build_id": "045d31d1-aa26-4081-a028-c6865a9ccf9b",
+      "build": "1197"
+    },
+    "canceled_submission": "09ddd90b-1031-400a-ac1f-03c7ccb797f3",
+    "editable": {
+      "version_id": "1077c872-cde3-4dd6-bd73-67931814b948",
+      "version": "2.3.0",
+      "state": "DEVELOPER_REJECTED",
+      "build_id": "045d31d1-aa26-4081-a028-c6865a9ccf9b",
+      "build": "1197"
+    },
+    "uploads": [
+      {
+        "id": "46c00019-2268-86ae-8007-841badd43897",
+        "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/01-profiles.png",
+        "file_name": "v2.3.0-9esim-01-profiles.png",
+        "md5": "83383236a29f0a5d0856ee715d3c2653",
+        "sha256": "8f0c2be3e2a4a1842c5c6e216904eeb46397d331815c912283fb8ffea9bad412",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "66400019-2268-86ae-8030-14a5c1dc8338",
+        "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/02-download.png",
+        "file_name": "v2.3.0-9esim-02-download.png",
+        "md5": "58d3a01ad81536419ee154556b4de2cf",
+        "sha256": "7a2e0eb28d22a54a0d8d2022d4bc6938fe28079ed62f61de698fd241608d97aa",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "71000019-2268-86ae-801e-c734861a18b3",
+        "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/03-settings.png",
+        "file_name": "v2.3.0-9esim-03-settings.png",
+        "md5": "e78b81f938cd5184694e404c22c26cd6",
+        "sha256": "ac9762fafe7bea7c0febb96f9852253cdc50a7c5984c9538135c040bf9e38d0e",
+        "state": "COMPLETE"
+      }
+    ],
+    "set_id": "7b107cae-b742-4104-af51-9d540331b0e1",
+    "ordered_screenshot_ids": [
+      "46c00019-2268-86ae-8007-841badd43897",
+      "66400019-2268-86ae-8030-14a5c1dc8338",
+      "71000019-2268-86ae-801e-c734861a18b3"
+    ],
+    "verified": {
+      "version_id": "1077c872-cde3-4dd6-bd73-67931814b948",
+      "version": "2.3.0",
+      "state": "DEVELOPER_REJECTED",
+      "build_id": "045d31d1-aa26-4081-a028-c6865a9ccf9b",
+      "build": "1197"
+    },
+    "after": {
+      "version_id": "1077c872-cde3-4dd6-bd73-67931814b948",
+      "version": "2.3.0",
+      "state": "WAITING_FOR_REVIEW",
+      "build_id": "045d31d1-aa26-4081-a028-c6865a9ccf9b",
+      "build": "1197"
+    },
+    "review_submission_id": "008429cd-9e50-4948-8edf-b7a06fa61eb8"
+  }
+}

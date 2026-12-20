@@ -1,0 +1,38 @@
+diff --git a/nlpa2/lib/pages/profiles_screen.dart b/nlpa2/lib/pages/profiles_screen.dart
+index c7b62ee..26246f0 100644
+--- a/nlpa2/lib/pages/profiles_screen.dart
++++ b/nlpa2/lib/pages/profiles_screen.dart
+@@ -17,6 +17,7 @@ import '../adapter/euicc_adapter.dart';
+ import '../adapter/composite_adapter.dart';
+ import '../adapter/remote/remocard_adapter.dart';
+ import '../adapter/ble/ble_adapter.dart';
++import '../adapter/ble/nble_sim_adapter.dart';
+ import '../adapter/ble/ble_manager.dart';
+ import '../utils/error_codes.dart';
+ import '../adapter/nbridge/nbridge_adapter.dart';
+@@ -494,6 +495,25 @@ class _ProfilesScreenState extends State<ProfilesScreen>
+   @override
+   void initState() {
+     super.initState();
++    if (const bool.fromEnvironment('STORE_CAPTURE')) {
++      _manager = ProfileManager(_adapter);
++      final reader = Reader(id: 'nine_esim:store-demo', name: '9eSIMABCDEF', source: NBLESimAdapter(), eid: '89000000000000000000000000000000');
++      _readers = [reader];
++      _selectedReader = reader;
++      _eid = reader.eid;
++      _profiles = [
++        EuiccProfile(iccid: '8900000000000000001', nickname: 'Everyday line', serviceProviderName: 'Sample profile', enabled: true, mcc: '234', tags: ['Personal']),
++        EuiccProfile(iccid: '8900000000000000002', nickname: 'Japan trip', serviceProviderName: 'Sample profile', enabled: false, mcc: '440', tags: ['Travel']),
++        EuiccProfile(iccid: '8900000000000000003', nickname: 'Work line', serviceProviderName: 'Sample profile', enabled: false, mcc: '310', tags: ['Work']),
++        EuiccProfile(iccid: '8900000000000000004', nickname: 'Weekend away', serviceProviderName: 'Sample profile', enabled: false, mcc: '208', tags: ['Travel']),
++      ];
++      _status = ReaderStatus.ready;
++      _readerStates[reader.id] = ReaderState()..profiles = _profiles..eid = _eid..status = ReaderStatus.ready..hasBeenLoaded = true;
++      _readerEids.value = {reader.id: reader.eid!};
++      _autoDiscoveryFinished = true;
++      _hasLoadedRestoredReaders = true;
++      return;
++    }
+     WidgetsBinding.instance.addObserver(this);
+     _manager = ProfileManager(_adapter);
+     for (var plugin in BuildPluginRegistry.createSessionPlugins()) {

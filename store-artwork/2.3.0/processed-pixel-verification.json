@@ -1,0 +1,98 @@
+[
+  {
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/01-profiles.png",
+    "readback": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/upload-readback/std/01.png",
+    "dimensions": [
+      1242,
+      2688
+    ],
+    "pixels_identical": true,
+    "channel_difference_extrema": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/02-download.png",
+    "readback": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/upload-readback/std/02.png",
+    "dimensions": [
+      1242,
+      2688
+    ],
+    "pixels_identical": true,
+    "channel_difference_extrema": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/03-settings.png",
+    "readback": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/upload-readback/std/03.png",
+    "dimensions": [
+      1242,
+      2688
+    ],
+    "pixels_identical": true,
+    "channel_difference_extrema": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/01-profiles.png",
+    "readback": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/upload-readback/9esim/01.png",
+    "dimensions": [
+      1290,
+      2796
+    ],
+    "pixels_identical": true
+  },
+  {
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/02-download.png",
+    "readback": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/upload-readback/9esim/02.png",
+    "dimensions": [
+      1290,
+      2796
+    ],
+    "pixels_identical": true
+  },
+  {
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/03-settings.png",
+    "readback": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/upload-readback/9esim/03.png",
+    "dimensions": [
+      1290,
+      2796
+    ],
+    "pixels_identical": true
+  }
+]

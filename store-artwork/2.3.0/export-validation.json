@@ -1,0 +1,58 @@
+[
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/01-profiles.png",
+    "width": 1290,
+    "height": 2796,
+    "mode": "RGB",
+    "sha256": "8f0c2be3e2a4a1842c5c6e216904eeb46397d331815c912283fb8ffea9bad412"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/02-download.png",
+    "width": 1290,
+    "height": 2796,
+    "mode": "RGB",
+    "sha256": "7a2e0eb28d22a54a0d8d2022d4bc6938fe28079ed62f61de698fd241608d97aa"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/03-settings.png",
+    "width": 1290,
+    "height": 2796,
+    "mode": "RGB",
+    "sha256": "ac9762fafe7bea7c0febb96f9852253cdc50a7c5984c9538135c040bf9e38d0e"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/google-play-feature.png",
+    "width": 1024,
+    "height": 500,
+    "mode": "RGB",
+    "sha256": "8d40478326f0b3ceb9df68bad021b73d5b8c878945a550c0c391edf4696eb82e"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/01-profiles.png",
+    "width": 1242,
+    "height": 2688,
+    "mode": "RGB",
+    "sha256": "f7fcc39139ecf6be35d31c471980e3beef233ed23f5907b078b6e2cc5164cafa"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/02-download.png",
+    "width": 1242,
+    "height": 2688,
+    "mode": "RGB",
+    "sha256": "d4a43f0c42c54173a1c88ae5114ca85b596f2699800ac29fae966d4d364a7056"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/03-settings.png",
+    "width": 1242,
+    "height": 2688,
+    "mode": "RGB",
+    "sha256": "4200e108f36fc46d8b1b4fb27d03d18f71e182ad02321e6ea438aa35478e6e98"
+  },
+  {
+    "path": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/google-play-feature.png",
+    "width": 1024,
+    "height": 500,
+    "mode": "RGB",
+    "sha256": "31aad2dce3194554b12a3b65c9d51683ab1e4b5ac008f687a7ed9c295ce69ace"
+  }
+]

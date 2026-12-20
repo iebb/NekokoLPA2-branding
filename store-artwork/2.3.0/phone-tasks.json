@@ -1,0 +1,62 @@
+[
+  {
+    "brand": "std",
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/current-screens/std/ios/profiles.png",
+    "title": "All your profiles.\nOne clear view.",
+    "subtitle": "Manage profiles with a compatible reader.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/01-profiles.png",
+    "width": 1242,
+    "height": 2688,
+    "kind": "phone"
+  },
+  {
+    "brand": "std",
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/current-screens/std/ios/download.png",
+    "title": "Add your next\neSIM profile.",
+    "subtitle": "Scan a QR code or enter an activation code.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/02-download.png",
+    "width": 1242,
+    "height": 2688,
+    "kind": "phone"
+  },
+  {
+    "brand": "std",
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/current-screens/std/ios/settings.png",
+    "title": "Your setup.\nYour way.",
+    "subtitle": "Choose your language, theme and privacy controls.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/std/03-settings.png",
+    "width": 1242,
+    "height": 2688,
+    "kind": "phone"
+  },
+  {
+    "brand": "9esim",
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/current-screens/9esim/ios/profiles.png",
+    "title": "Your eSIMs,\ntogether.",
+    "subtitle": "Manage profiles with a compatible reader.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/01-profiles.png",
+    "width": 1290,
+    "height": 2796,
+    "kind": "phone"
+  },
+  {
+    "brand": "9esim",
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/current-screens/9esim/ios/download.png",
+    "title": "Add your next\neSIM profile.",
+    "subtitle": "Scan a QR code or enter an activation code.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/02-download.png",
+    "width": 1290,
+    "height": 2796,
+    "kind": "phone"
+  },
+  {
+    "brand": "9esim",
+    "source": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/current-screens/9esim/ios/settings.png",
+    "title": "Your setup.\nYour way.",
+    "subtitle": "Choose your language, theme and privacy controls.",
+    "output": "/Users/ieb/NekokoLPA/Kasutera/store-artwork/2.3.0/exports/9esim/03-settings.png",
+    "width": 1290,
+    "height": 2796,
+    "kind": "phone"
+  }
+]
