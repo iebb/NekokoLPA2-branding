@@ -79,8 +79,8 @@ send it to App Review. Enter release notes for `submit`. Each target uses its
 own `APPLE_*` Actions secret in this repository. The workflow takes
 the version and build number from the pinned NekokoLPA2 source.
 
-Hosted CI requires a working GitHub billing allowance. Android uses the
-self-hosted runner.
+Every workflow runs on GitHub-hosted runners, which are free for this public
+repository.
 
 The iOS publisher first builds its VoWiFi framework and codec from source.
 Install the pinned Go/gomobile/gobind toolchain described in

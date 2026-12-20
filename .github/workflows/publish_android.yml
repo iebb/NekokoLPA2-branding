@@ -27,9 +27,9 @@ env:
 jobs:
   build-and-publish:
     name: Build ${{ matrix.variant }}
-    # Self-hosted: never let a fork run this.
+    # Forks have no signing secrets; skip there instead of failing.
     if: github.repository == 'iebb/NekokoLPA2-branding'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     env:
       NLPA_ANDROID_SIGNING_CREDENTIALS_JSON: ${{ secrets.ANDROID_SIGNING_CREDENTIALS_JSON }}
     strategy:
@@ -39,9 +39,6 @@ jobs:
         include: ${{ fromJSON(inputs.rooted_only && '[{"variant":"privileged","play_target":""}]' || '[{"variant":"std","play_target":"--std"},{"variant":"multi","play_target":""},{"variant":"sekiu","play_target":""},{"variant":"esim9","play_target":"--esim9"},{"variant":"privileged","play_target":""}]') }}
 
     steps:
-      - name: Trust workspace dirs (self-hosted runner runs as root)
-        run: git config --global --add safe.directory '*'
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:

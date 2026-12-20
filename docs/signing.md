@@ -37,7 +37,7 @@ For local releases, put the keystores in `signer/`, keep the signing JSON in
 untracked service-account file for Play publishing. Do not put credentials in
 command arguments or logs.
 
-The signing jobs run on a self-hosted runner. They trigger only on pushes and
+The signing jobs run on GitHub-hosted runners. They trigger only on pushes and
 manual dispatch, never on pull requests, and skip in forks. Workflow runs from
 outside contributors' pull requests need approval.
 
