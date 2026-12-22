@@ -11,6 +11,10 @@ on:
         description: Build and publish only the full privileged app/module
         type: boolean
         default: false
+      play_only:
+        description: Build and publish only the Google Play variants (std and esim9)
+        type: boolean
+        default: false
 
 # Pinned so a stable-channel release cannot change the toolchain under us:
 # 3.47.2 raised Flutter's Gradle/AGP/Kotlin minimums from warnings to errors
@@ -36,7 +40,7 @@ jobs:
       fail-fast: false
       max-parallel: 5  # Run all variants in parallel
       matrix:
-        include: ${{ fromJSON(inputs.rooted_only && '[{"variant":"privileged","play_target":""}]' || '[{"variant":"std","play_target":"--std"},{"variant":"multi","play_target":""},{"variant":"sekiu","play_target":""},{"variant":"esim9","play_target":"--esim9"},{"variant":"privileged","play_target":""}]') }}
+        include: ${{ fromJSON(inputs.rooted_only && '[{"variant":"privileged","play_target":""}]' || inputs.play_only && '[{"variant":"std","play_target":"--std"},{"variant":"esim9","play_target":"--esim9"}]' || '[{"variant":"std","play_target":"--std"},{"variant":"multi","play_target":""},{"variant":"sekiu","play_target":""},{"variant":"esim9","play_target":"--esim9"},{"variant":"privileged","play_target":""}]') }}
 
     steps:
       - name: Set up Java

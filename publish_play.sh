@@ -19,9 +19,9 @@ echo "  Publishing to Google Play Store"
 echo "========================================="
 
 echo "🐍 Checking Python dependencies..."
-# Ubuntu 24.04 + system Python refuses `pip install` per PEP 668. Use a
-# persistent venv outside the work dir so the install survives checkouts.
-PLAY_VENV="${PLAY_VENV:-/srv/kasutera/play-venv}"
+# Ubuntu 24.04 + system Python refuses `pip install` per PEP 668. Use a venv
+# outside the work dir: the runner's temp dir in CI, the user cache elsewhere.
+PLAY_VENV="${PLAY_VENV:-${RUNNER_TEMP:-${XDG_CACHE_HOME:-$HOME/.cache}}/nlpa-play-venv}"
 if [ ! -x "$PLAY_VENV/bin/python" ]; then
   echo "  Creating venv at $PLAY_VENV"
   mkdir -p "$(dirname "$PLAY_VENV")"
