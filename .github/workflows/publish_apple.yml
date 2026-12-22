@@ -23,6 +23,9 @@ on:
       whats_new:
         description: Release notes (required for submit)
         type: string
+      app_tag:
+        description: NekokoLPA2 release tag to build, such as v2.10.0+613 (empty for the pinned commit)
+        type: string
 
 permissions:
   contents: read
@@ -57,6 +60,15 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
+
+      - name: Check out the requested app release
+        if: inputs.app_tag != ''
+        env:
+          APP_TAG: ${{ inputs.app_tag }}
+        run: |
+          git -C NekokoLPA2 fetch --depth 1 https://github.com/iebb/NekokoLPA2 "refs/tags/$APP_TAG"
+          git -C NekokoLPA2 checkout --detach FETCH_HEAD
+          git -C NekokoLPA2 log -1 --oneline
 
       - uses: subosito/flutter-action@v2
         with:

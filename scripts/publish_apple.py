@@ -152,6 +152,16 @@ def export_package(config):
     verify_package()
 
 
+def check_readable(app):
+    """Fail on files the App Store rejects as readable only by root (90255)."""
+    for path in (app, *app.rglob("*")):
+        if path.is_symlink():
+            continue
+        needed = 0o005 if path.is_dir() else 0o004
+        if path.stat().st_mode & needed != needed:
+            raise SystemExit(f"Only root could read {path.relative_to(app.parent)}")
+
+
 def verify_package():
     package, = EXPORT.glob("*.pkg" if IS_MAC else "*.ipa")
     if IS_MAC:
@@ -160,6 +170,7 @@ def verify_package():
             expanded = directory / "expanded"
             run("pkgutil", "--expand-full", str(package), str(expanded))
             app, = expanded.glob("**/*.app")
+            check_readable(app)
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             caps = plistlib.loads(output("codesign", "-d", "--entitlements", ":-", str(app)))
             if caps.get("com.apple.security.app-sandbox") is not True:
@@ -353,7 +364,9 @@ def publish(config, action):
 
 
 if __name__ == "__main__":
-    os.umask(0o077)
+    # Packaged files keep their modes, and the Mac App Store refuses any that
+    # only root can read. Keys are safe in TemporaryDirectory, which is 0700.
+    os.umask(0o022)
     action = sys.argv[1]
     if action == "build":
         build_archive()
