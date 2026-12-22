@@ -41,12 +41,15 @@ committing to restore its private plugin registrations.
 2. Work in `NekokoLPA2/`. Public changes are committed and pushed there.
    Private files are edited through the links and committed here, under
    `private/`.
-3. Point this repository at what you pushed:
-   ```bash
-   scripts/update_public.sh
-   ```
-   The Public Sync workflow does this daily for merged pull requests, and
-   `ci.sh` refuses to release while the pointer is behind public master.
+3. Nothing else is needed here. Public Sync points this repository at public
+   master daily, and `ci.sh` and Monthly Release do so before shipping. Each
+   runs `scripts/update_public.sh`, which also merges public changes into the
+   branded text files under `private/`. A change that conflicts leaves the
+   private file as it is and is listed in the commit message and as a warning
+   on the workflow run.
+
+The Flutter version is read from NekokoLPA2's `build.yml`
+(`scripts/flutter_version.sh`); only Publish Apple pins its own.
 
 Notes:
 - Build-time values that are not secrets are passed with `--dart-define`, not

@@ -16,11 +16,7 @@ on:
         type: boolean
         default: false
 
-# Pinned so a stable-channel release cannot change the toolchain under us:
-# 3.47.2 raised Flutter's Gradle/AGP/Kotlin minimums from warnings to errors
-# and broke the 2.2.4 Android build. Bump deliberately, with a build to check.
 env:
-  FLUTTER_VERSION: 3.47.2
   # Where GmPlugin fetches a GM card's PSK; not a secret. Builds without it
   # still compile and run, using only PSKs already cached on the device.
   GM_PSK_URL: https://key.9esim.com/psk
@@ -48,12 +44,6 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-          flutter-version: ${{ env.FLUTTER_VERSION }}
 
       # The QRTR reader's native library is Rust, built by cargokit inside the
       # Gradle build, and flutter_rust_bridge needs Rust 1.89 or later.
@@ -87,7 +77,19 @@ jobs:
           ssh-key: ${{ secrets.SSH_KEY }}
           submodules: true
           fetch-depth: 2
-          
+
+      # Pinned there so a stable-channel release cannot change the toolchain
+      # under us: 3.47.2 raised the Gradle/AGP/Kotlin minimums to errors and
+      # broke the 2.2.4 Android build. Bump deliberately, with a build to check.
+      - name: Read the Flutter version from the public app
+        shell: bash
+        run: ./scripts/flutter_version.sh >> "$GITHUB_ENV"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
 
       # The keystores are encrypted Actions secrets, never files in the repository.
       - name: Restore keystores

@@ -3,9 +3,8 @@
 # Point the NekokoLPA2 submodule at public master and commit the move.
 #
 # All public code lives in NekokoLPA2; NekokoLPA2-branding records which of its commits
-# the private builds use. Run this after pushing to NekokoLPA2 or merging a
-# pull request there. The Public Sync workflow does it daily, and ci.sh refuses
-# to release while the pointer is behind.
+# the private builds use. Nobody has to run this: the Public Sync workflow does
+# daily, and ci.sh and the monthly release do before shipping.
 #
 #   scripts/update_public.sh           move the pointer and commit
 #   scripts/update_public.sh --check   exit 1 unless the pointer is at public master
@@ -52,20 +51,53 @@ if $linked; then
     scripts/assemble.sh --link >/dev/null
 fi
 
-# A private file replaces the public one at its path, so a public change there
-# never reaches the private build until it is ported to the private copy.
-masked=$(git -C NekokoLPA2 diff --name-only "$current" "$target" \
-    | while IFS= read -r rel; do [ -e "private/$rel" ] && echo "$rel"; done || true)
+# A text file in private/ is a branded copy of the public one, so the public
+# change since the last pointer is merged into it. Images are replaced outright
+# and need nothing. What cannot be merged keeps its private version.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+merged=
+masked=
+while IFS= read -r rel; do
+    file="private/$rel"
+    [ -f "$file" ] || continue
+    if git -C NekokoLPA2 show "$current:$rel" >"$work/base" 2>/dev/null \
+        && git -C NekokoLPA2 show "$target:$rel" >"$work/new" 2>/dev/null; then
+        # An empty file counts as text; -I treats a binary one as no match.
+        if [ -s "$file" ] && ! grep -Iq . "$file"; then continue; fi
+        cp "$file" "$work/ours"
+        if git diff --quiet HEAD -- "$file" \
+            && git merge-file -q "$work/ours" "$work/base" "$work/new"; then
+            if ! cmp -s "$work/ours" "$file"; then
+                cat "$work/ours" >"$file"   # keeps the file's mode
+                git add "$file"
+                merged+="- $rel"$'\n'
+            fi
+            continue
+        fi
+    fi
+    masked+="- $rel"$'\n'
+done < <(git -C NekokoLPA2 -c core.quotePath=false diff --no-renames --name-only "$current" "$target")
+
 notes=$(git -C NekokoLPA2 log --format='- %s (%an)' "$current..$target")
+if [ -n "$merged" ]; then
+    notes+=$'\n\nPublic changes merged into private/:\n'"$merged"
+fi
 if [ -n "$masked" ]; then
-    notes+=$'\n\nChanged in public but replaced by private/; port by hand:\n'
-    notes+=$(sed 's/^/- /' <<<"$masked")
+    notes+=$'\n\nChanged in public but could not be merged into private/:\n'"$masked"
 fi
 
-git add NekokoLPA2
+# The published commit, not whatever the checkout is at: it may be ahead with
+# commits that are not pushed yet.
+git update-index --cacheinfo "160000,$target,NekokoLPA2"
 git commit --quiet -m "chore: point NekokoLPA2 at ${target:0:7}" -m "$notes"
 echo "Moved NekokoLPA2 to public master ${target:0:7}."
+if [ -n "$merged" ]; then
+    printf 'Merged public changes into private/:\n%s' "$merged"
+fi
 if [ -n "$masked" ]; then
-    echo "These changed in public but private/ replaces them; port the changes:" >&2
-    sed 's/^/  private\//' <<<"$masked" >&2
+    printf 'Could not merge these into private/; the private versions stay:\n%s' "$masked" >&2
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+        echo "::warning::Public changes not merged into private/: $(tr '\n' ' ' <<<"$masked")"
+    fi
 fi

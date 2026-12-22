@@ -7,9 +7,7 @@ on:
       - 'release-windows'
   workflow_dispatch:
 
-# Keep in step with publish_android.yml; see the note there.
 env:
-  FLUTTER_VERSION: 3.47.2
   # Where GmPlugin fetches a GM card's PSK; not a secret. Builds without it
   # still compile and run, using only PSKs already cached on the device.
   GM_PSK_URL: https://key.9esim.com/psk
@@ -29,13 +27,16 @@ jobs:
           submodules: true
           fetch-depth: 2
 
+      - name: Read the Flutter version from the public app
+        shell: bash
+        run: ./scripts/flutter_version.sh >> "$GITHUB_ENV"
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-
 
       # The app is the public NekokoLPA2 submodule; this lays the
       # branding and release scripts over it.

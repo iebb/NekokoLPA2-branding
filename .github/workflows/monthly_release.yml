@@ -16,7 +16,7 @@ name: Monthly Release
 
 on:
   schedule:
-    - cron: '0 5 1 * *'  # after the 03:30 Public Sync has moved the pointer
+    - cron: '0 5 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -26,10 +26,6 @@ permissions:
 concurrency:
   group: public-sync
   cancel-in-progress: false
-
-# Keep in step with publish_android.yml.
-env:
-  FLUTTER_VERSION: 3.47.2
 
 jobs:
   release:
@@ -45,6 +41,13 @@ jobs:
           fetch-depth: 0
           submodules: true
 
+      # Nothing is pushed until the tests below pass.
+      - name: Point this repository at public master
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ./scripts/update_public.sh
+
       - name: Stop when nothing landed since the last release
         id: gate
         run: |
@@ -57,11 +60,10 @@ jobs:
             echo "ship=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # A pointer deliberately held back (yesterday's Public Sync failed its
-      # tests) must not ship; fail loudly instead.
-      - name: Refuse while the pointer is behind public master
+      - name: Read the Flutter version from the public app
         if: steps.gate.outputs.ship == 'true'
-        run: ./scripts/update_public.sh --check
+        shell: bash
+        run: ./scripts/flutter_version.sh >> "$GITHUB_ENV"
 
       - name: Set up Flutter
         if: steps.gate.outputs.ship == 'true'
@@ -94,8 +96,7 @@ jobs:
           flutter test
 
       # Fails rather than force-pushes if something (the Crowdin bot) landed
-      # on public master since the pointer check; rerun the job after Public
-      # Sync has caught up.
+      # on public master since the pointer moved; rerun the job.
       - name: Push the bump to NekokoLPA2
         if: steps.gate.outputs.ship == 'true'
         env:
@@ -108,8 +109,6 @@ jobs:
       - name: Point this repository at the bump and ship
         if: steps.gate.outputs.ship == 'true'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add NekokoLPA2
           git commit -m "chore: point NekokoLPA2 at $(git -C NekokoLPA2 rev-parse --short HEAD)" \
             -m "- chore: bump version to ${{ steps.bump.outputs.version }} (github-actions[bot])"

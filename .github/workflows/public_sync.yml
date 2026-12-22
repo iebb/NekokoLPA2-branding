@@ -32,10 +32,6 @@ concurrency:
   group: public-sync
   cancel-in-progress: false
 
-# Keep in step with publish_android.yml.
-env:
-  FLUTTER_VERSION: 3.47.2
-
 jobs:
   sync:
     name: Point NekokoLPA2 at public master
@@ -49,12 +45,6 @@ jobs:
           fetch-depth: 0
           submodules: true
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-
       - name: Move the pointer
         id: move
         run: |
@@ -67,6 +57,18 @@ jobs:
           else
             echo "moved=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Read the Flutter version from the public app
+        if: steps.move.outputs.moved == 'true'
+        shell: bash
+        run: ./scripts/flutter_version.sh >> "$GITHUB_ENV"
+
+      - name: Set up Flutter
+        if: steps.move.outputs.moved == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - name: Analyze and test with the branding overlay
         if: steps.move.outputs.moved == 'true'

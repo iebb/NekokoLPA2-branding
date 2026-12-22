@@ -6,4 +6,4 @@ Edit only `NekokoLPA2/l10n/app_en.arb`. The public Crowdin Sync workflow uploads
 
 The encrypted `CROWDIN_TOKEN` belongs to NekokoLPA2. NekokoLPA2-branding has no translation workflow or translation push credential. Its `scripts/check_l10n.py` and `scripts/crowdin_sync.py` are compatibility entry points to the public scripts. `python3 scripts/check_l10n.py` and the existing pre-commit hook continue to work here.
 
-Run `scripts/update_public.sh` after public changes to advance the release pointer.
+Public Sync and `ci.sh` advance the release pointer; translations need no step here.

@@ -61,8 +61,6 @@ python3 scripts/build.py std android       # android, linux or all
 cd NekokoLPA2
 git commit -am "chore: bump version to 2.0.X"
 git push origin master
-cd ..
-scripts/update_public.sh
 ```
 
 ### Publishing
@@ -143,8 +141,9 @@ After a publish script runs, artifacts will be in `release/vX.X.X/`:
    files are edited through the links and committed here
 3. **Update CHANGELOG.md** with user-facing changes
 4. **Commit and push** public changes in `NekokoLPA2/`, private ones here
-5. **Move the pointer**: `scripts/update_public.sh`, then push
-6. **Bump and release**: `./bump.sh`, then `./ci.sh`
+5. **Bump and release**: `./bump.sh`, push the bump in `NekokoLPA2/`, then `./ci.sh`,
+   which moves the pointer itself. Public Sync also moves it daily, and Monthly
+   Release ships on the 1st without anyone running anything
 
 ## Localization Workflow
 
