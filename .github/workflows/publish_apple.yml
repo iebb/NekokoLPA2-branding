@@ -36,7 +36,8 @@ env:
 jobs:
   apple:
     if: github.ref == 'refs/heads/master'
-    runs-on: macos-26
+    # App Store Connect requires the iOS 27 SDK from April 2027.
+    runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -70,10 +71,13 @@ jobs:
           git -C NekokoLPA2 checkout --detach FETCH_HEAD
           git -C NekokoLPA2 log -1 --oneline
 
+      - name: Read the Flutter version from the app
+        run: ./scripts/flutter_version.sh >> "$GITHUB_ENV"
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.44.2
+          flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - uses: actions/setup-go@v5
         if: matrix.target != 'NEKOKO_MACOS'
