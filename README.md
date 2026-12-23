@@ -75,8 +75,9 @@ iOS and macOS and 9eSIM for iOS. The `LITE_IOS` target builds NekokoLPA; it is
 not part of `all`, and needs the `APPLE_LITE_IOS` secret and the
 `APPLE_LITE_APP_ID` variable. Choose `verify` for a signed build check,
 `upload` to deliver the build to App Store Connect, or `submit` to upload and
-send it to App Review. Enter release notes for `submit`. Each target uses its
-own `APPLE_*` Actions secret in this repository. The workflow takes
+send it to App Review. Enter release notes for `submit`. When NLPA Pro's App
+Store name does not contain NekokoLPA, `submit` adds it to the keywords. Each
+target uses its own `APPLE_*` Actions secret in this repository. The workflow takes
 the version and build number from the pinned NekokoLPA2 source.
 
 Every workflow runs on GitHub-hosted runners, which are free for this public

@@ -255,6 +255,15 @@ class AppStore:
             raise SystemExit("More than one matching App Store build")
         return matches[0] if matches else None
 
+    def names(self):
+        """The App Store name in each locale, as the next version will show it."""
+        infos = self.request(f"apps/{APP_ID}/appInfos")["data"]
+        info = next((item for item in infos
+                     if item["attributes"]["state"] != "READY_FOR_DISTRIBUTION"), infos[0])
+        locales = self.request(f"appInfos/{info['id']}/appInfoLocalizations",
+                               query={"limit": 200})["data"]
+        return {item["attributes"]["locale"]: item["attributes"]["name"] for item in locales}
+
     def submit(self, build, notes):
         versions = self.request(f"apps/{APP_ID}/appStoreVersions", query={
             "filter[platform]": PLATFORM, "limit": 100,
@@ -285,10 +294,16 @@ class AppStore:
 
         localizations = self.request(f"{version_path}/appStoreVersionLocalizations",
                                      query={"limit": 200})["data"]
+        names = self.names() if TARGET.startswith("NEKOKO") else {}
         for locale in localizations:
+            attributes = {"whatsNew": notes}
+            current = locale["attributes"].get("keywords")
+            keywords = searchable_keywords(current, names.get(locale["attributes"]["locale"]))
+            if keywords != current:
+                attributes["keywords"] = keywords
             self.resource(f"appStoreVersionLocalizations/{locale['id']}", "PATCH", {
                 "type": "appStoreVersionLocalizations", "id": locale["id"],
-                "attributes": {"whatsNew": notes},
+                "attributes": attributes,
             })
         review = self.request(f"{version_path}/appStoreReviewDetail")["data"]
         contact_fields = ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")
@@ -332,6 +347,18 @@ class AppStore:
             "type": "reviewSubmissions", "id": submission_id, "attributes": {"submitted": True},
         })
         print(f"Version {VERSION} (build {BUILD}) review state: {submitted['attributes']['state']}")
+
+
+def searchable_keywords(keywords, name):
+    """Keep people who search for NekokoLPA finding an app whose name lacks it."""
+    words = [word.strip() for word in (keywords or "").split(",") if word.strip()]
+    if not name or any("nekokolpa" in text.lower() for text in (name, *words)):
+        return keywords
+    updated = ",".join(["NekokoLPA", *words])
+    if len(updated) > 100:
+        print(f"::warning::No room for NekokoLPA in the App Store keywords: {keywords}")
+        return keywords
+    return updated
 
 
 def relationship(kind, identifier):
