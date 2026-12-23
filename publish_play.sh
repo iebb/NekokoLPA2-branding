@@ -77,7 +77,7 @@ if [[ "$TARGET" == "--all" || "$TARGET" == "--lite" ]]; then
   LITE_AAB_SRC="$NLPA2_DIR/build/app/outputs/bundle/liteRelease/app-lite-release.aab"
   LITE_AAB_DST="$OUTPUTS_DIR/app-lite-release.aab"
   cp "$LITE_AAB_SRC" "$LITE_AAB_DST"
-  # Google's API cannot create an app or take its first bundle.
+  # Google's API cannot create an app; it leaves a draft release until the app is published.
   TARGET_ARGS+=(--target "ee.nekoko.lpa=$LITE_AAB_DST" --skip-missing ee.nekoko.lpa)
 fi
 
