@@ -21,6 +21,8 @@ TARGET = os.environ["APPLE_TARGET"]
 APP_ID, BUNDLE_ID, PLATFORM, FLAVOR = {
     "NEKOKO_IOS": ("6757540723", "ee.nekoko.nlpa2", "IOS", "std"),
     "NEKOKO_MACOS": ("6757540723", "ee.nekoko.nlpa2", "MAC_OS", "std"),
+    # App Store Connect assigns the ID when the app is created there.
+    "LITE_IOS": (os.environ.get("APPLE_LITE_APP_ID", ""), "ee.nekoko.lpa", "IOS", "lite"),
     "ESIM9_IOS": ("6746965678", "com.9esim.nlpa", "IOS", "esim9"),
 }[TARGET]
 IS_MAC = PLATFORM == "MAC_OS"
@@ -47,7 +49,10 @@ def build_archive():
     defines = [f"--dart-define=APP_VARIANT={FLAVOR}", f"--dart-define=GM_PSK_URL={ENDPOINT}"]
     if FLAVOR == "esim9":
         defines.append("--dart-define=ESIM9_BUILD=true")
-    if not IS_MAC:
+    if FLAVOR == "lite":
+        defines.append("--dart-define=LITE_BUILD=true")
+    # The lite edition has no Wi-Fi calling engine to build.
+    if not IS_MAC and FLAVOR == "std":
         module = re.search(
             r"^\s+golang.org/x/mobile (v\S+)", (APP / "mobilecore/go.mod").read_text(), re.M
         )[1]
@@ -188,6 +193,9 @@ def verify_package():
             info = plistlib.loads(ipa.read(plist))
             if ENDPOINT.encode() not in ipa.read(binary):
                 raise SystemExit("The iOS binary is missing the PSK endpoint")
+            if FLAVOR != "std" and ("NSMicrophoneUsageDescription" in info or any(
+                    "/Frameworks/proletarius_vowifi.framework/" in name for name in ipa.namelist())):
+                raise SystemExit("The lite package still carries Wi-Fi calling")
     identity = (info["CFBundleIdentifier"], info["CFBundleShortVersionString"], info["CFBundleVersion"])
     if identity != (BUNDLE_ID, VERSION, BUILD):
         raise SystemExit(f"Unexpected package identity {identity}")
@@ -332,6 +340,8 @@ def relationship(kind, identifier):
 
 def publish(config, action):
     notes = os.environ.get("WHATS_NEW", "").strip()
+    if not APP_ID:
+        raise SystemExit("Create the app in App Store Connect and set the APPLE_LITE_APP_ID variable")
     if action == "submit" and not notes:
         raise SystemExit("Release notes are required for submission")
     package = verify_package()

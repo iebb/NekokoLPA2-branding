@@ -12,6 +12,7 @@ on:
           - NEKOKO_IOS
           - NEKOKO_MACOS
           - ESIM9_IOS
+          - LITE_IOS
       action:
         description: Verify signing, upload to App Store Connect, or submit for review
         type: choice
@@ -32,6 +33,7 @@ permissions:
 
 env:
   GM_PSK_URL: https://key.9esim.com/psk
+  APPLE_LITE_APP_ID: ${{ vars.APPLE_LITE_APP_ID }}
 
 jobs:
   apple:
@@ -80,7 +82,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - uses: actions/setup-go@v5
-        if: matrix.target != 'NEKOKO_MACOS'
+        if: matrix.target == 'NEKOKO_IOS'
         with:
           go-version-file: NekokoLPA2/mobilecore/go.mod
           cache-dependency-path: NekokoLPA2/mobilecore/go.sum

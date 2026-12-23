@@ -56,7 +56,7 @@ if [ -z "$RELEASE_NOTES" ]; then
 fi
 
 if [ -z "$RELEASE_NOTES" ]; then
-    RELEASE_NOTES="Android builds for NekokoLPA2 v$VERSION"
+    RELEASE_NOTES="Android builds for NLPA Pro v$VERSION"
 fi
 
 ARTIFACT_TABLE=$(python3 "$SCRIPT_DIR/scripts/generate_release_table.py")
@@ -77,14 +77,14 @@ if [ "$RELEASE_EXISTS" = "yes" ]; then
     echo "⚠️  Release $TAG_NAME already exists."
     gh release edit "$TAG_NAME" \
         --repo iebb/NekokoLPA2 \
-        --title "NekokoLPA2 $TAG_NAME" \
+        --title "NLPA Pro $TAG_NAME" \
         --notes "$FULL_RELEASE_NOTES"
 else
     echo "📦 Creating new release $TAG_NAME..."
     # Create release (empty, just tag and notes) - artifacts will be uploaded by platform scripts
     gh release create "$TAG_NAME" \
         --repo iebb/NekokoLPA2 \
-        --title "NekokoLPA2 $TAG_NAME" \
+        --title "NLPA Pro $TAG_NAME" \
         --notes "$FULL_RELEASE_NOTES"
     
     echo "✅ Release created. Platform scripts will upload artifacts."

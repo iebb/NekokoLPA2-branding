@@ -63,6 +63,24 @@ if [[ "$TARGET" == "--all" || "$TARGET" == "--std" ]]; then
   TARGET_ARGS+=(--target "ee.nekoko.nlpa=$STORE_AAB_DST")
 fi
 
+if [[ "$TARGET" == "--all" || "$TARGET" == "--lite" ]]; then
+  echo ""
+  echo "📦 Building Lite AAB (ee.nekoko.lpa)..."
+  python3 scripts/prepare_flavor.py lite
+  flutter build appbundle --release --flavor lite \
+      --dart-define=LITE_BUILD=true --dart-define=APP_VARIANT=lite \
+      --dart-define=ENABLE_ZXING=false \
+      --dart-define=GM_PSK_URL="$GM_PSK_URL" \
+      --obfuscate --split-debug-info=release/symbols \
+      --no-pub
+
+  LITE_AAB_SRC="$NLPA2_DIR/build/app/outputs/bundle/liteRelease/app-lite-release.aab"
+  LITE_AAB_DST="$OUTPUTS_DIR/app-lite-release.aab"
+  cp "$LITE_AAB_SRC" "$LITE_AAB_DST"
+  # Google's API cannot create an app or take its first bundle.
+  TARGET_ARGS+=(--target "ee.nekoko.lpa=$LITE_AAB_DST" --skip-missing ee.nekoko.lpa)
+fi
+
 if [[ "$TARGET" == "--all" || "$TARGET" == "--esim9" ]]; then
   echo ""
   echo "📦 Building Esim9 AAB (ee.nekoko.nlpa.flavor1)..."
@@ -108,8 +126,16 @@ with ZipFile(bundle_path) as bundle:
         raise SystemExit(f"GM PSK endpoint is missing from {bundle_path}")
 print(f"Verified GM PSK endpoint in {bundle_path}")
 PY
+    if [[ "$arg" != ee.nekoko.nlpa=* ]]; then
+      "$PYTHON_BIN" scripts/check_lite_bundle.py "$AAB_PATH"
+    fi
   fi
 done
+
+if [ -n "${PLAY_BUILD_ONLY:-}" ]; then
+  echo "✅ Built without uploading: $OUTPUTS_DIR"
+  exit 0
+fi
 
 echo ""
 echo "🚀 Uploading to Play Store..."

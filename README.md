@@ -9,7 +9,7 @@ keystores are not in it: they are encrypted Actions secrets (see
 The default app, update selection and release-feed publisher are open in NekokoLPA2.
 All provider plugins, including 3HK, eSIM.cc and eSIM.gg, core readers and update
 logic are public. There is no private Dart application code. Community is an Android
-variant name; Windows, macOS and Linux use the standard NekokoLPA 2 name.
+variant name; Windows, macOS and Linux use the NLPA Pro name.
 Shared build/flavor engines, Windows installer tools, lineage signing, Play uploading and the update/config service are also public. This repository supplies brand manifests and deployment choices. See [the migration audit](docs/public-migration.md).
 
 ## Structure
@@ -70,8 +70,10 @@ git push origin master
 ./ci.sh
 ```
 
-Run **Publish Apple** from GitHub Actions on `master` to build NekokoLPA 2 for
-iOS and macOS and 9eSIM for iOS. Choose `verify` for a signed build check,
+Run **Publish Apple** from GitHub Actions on `master` to build NLPA Pro for
+iOS and macOS and 9eSIM for iOS. The `LITE_IOS` target builds NekokoLPA; it is
+not part of `all`, and needs the `APPLE_LITE_IOS` secret and the
+`APPLE_LITE_APP_ID` variable. Choose `verify` for a signed build check,
 `upload` to deliver the build to App Store Connect, or `submit` to upload and
 send it to App Review. Enter release notes for `submit`. Each target uses its
 own `APPLE_*` Actions secret in this repository. The workflow takes
@@ -111,6 +113,24 @@ If a platform fails, you can rerun just that platform locally:
 ./publish_ios.sh      # Retry iOS only
 ./publish_github.sh   # Retry GitHub Release only
 ```
+
+## Apps
+
+| App | Google Play | App Store | Source |
+| --- | --- | --- | --- |
+| NLPA Pro | `ee.nekoko.nlpa` | `ee.nekoko.nlpa2` | this repository, `std` / `store` flavors |
+| NekokoLPA | `ee.nekoko.lpa` | `ee.nekoko.lpa` | this repository, `lite` flavor |
+| 9eSIM | `ee.nekoko.nlpa.flavor1` | `com.9esim.nlpa` | this repository, `esim9` flavor |
+| NLPA 1 Classic | `ee.nekoko.nlpa1` | `ee.nekoko.nlpa` | [iebb/NekokoLPA](https://github.com/iebb/NekokoLPA) |
+
+NekokoLPA and 9eSIM are the lite edition, described in
+[build variants](NekokoLPA2/docs/build-variants.md#editions).
+
+`PLAY_BUILD_ONLY=1 ./publish_play.sh --lite` builds NekokoLPA's signed bundle
+without uploading it. Google's API cannot create an app or take its first
+bundle, so both happen in Play Console. When creating it, choose the 9eSIM key
+as the **app signing key**: cards check the certificate of the installed app,
+not of the upload. Until the app exists, releases skip it with a warning.
 
 ## Release Artifacts
 

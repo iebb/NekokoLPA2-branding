@@ -24,7 +24,7 @@ the hook added to NekokoLPA2 first.
 
 All provider plugins (including 3HK, eSIM.cc and eSIM.gg), TYBLE readers,
 desktop VoWiFi/SMS and SIM probing are public features maintained in NekokoLPA2.
-Community is an Android variant name; desktop builds are NekokoLPA 2. When committing a plugin-registry update from an overlay checkout,
+Community is an Android variant name; desktop builds are NLPA Pro. When committing a plugin-registry update from an overlay checkout,
 run `dart run scripts/generate_plugin_registry.dart --public` in NekokoLPA2 so
 the committed registry includes only public plugins. Re-link the overlay after
 committing to restore its private plugin registrations.

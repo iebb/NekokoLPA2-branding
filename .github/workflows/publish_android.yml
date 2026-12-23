@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       play_only:
-        description: Build and publish only the Google Play variants (std and esim9)
+        description: Build and publish only the Google Play variants (std, lite and esim9)
         type: boolean
         default: false
 
@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       max-parallel: 5  # Run all variants in parallel
       matrix:
-        include: ${{ fromJSON(inputs.rooted_only && '[{"variant":"privileged","play_target":""}]' || inputs.play_only && '[{"variant":"std","play_target":"--std"},{"variant":"esim9","play_target":"--esim9"}]' || '[{"variant":"std","play_target":"--std"},{"variant":"multi","play_target":""},{"variant":"sekiu","play_target":""},{"variant":"esim9","play_target":"--esim9"},{"variant":"privileged","play_target":""}]') }}
+        include: ${{ fromJSON(inputs.rooted_only && '[{"variant":"privileged","play_target":""}]' || inputs.play_only && '[{"variant":"std","play_target":"--std"},{"variant":"lite","play_target":"--lite"},{"variant":"esim9","play_target":"--esim9"}]' || '[{"variant":"std","play_target":"--std"},{"variant":"multi","play_target":""},{"variant":"sekiu","play_target":""},{"variant":"lite","play_target":"--lite"},{"variant":"esim9","play_target":"--esim9"},{"variant":"privileged","play_target":""}]') }}
 
     steps:
       - name: Set up Java
@@ -123,7 +123,9 @@ jobs:
         working-directory: NekokoLPA2
         run: flutter test --no-pub test/version_matches_pubspec_test.dart
 
+      # NekokoLPA (lite) is distributed only through the stores.
       - name: Build and Package
+        if: matrix.variant != 'lite'
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
         run: |
@@ -150,6 +152,7 @@ jobs:
           ./publish_play.sh ${{ matrix.play_target }}
 
       - name: Update Update-Server Metadata
+        if: matrix.variant != 'lite'
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           UPDATE_WORKER_URL: ${{ secrets.UPDATE_WORKER_URL }}

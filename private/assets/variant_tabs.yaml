@@ -9,6 +9,10 @@ variants:
         toggleAllowed: true
         enabledByDefault: true
 
+  # NekokoLPA has no browser; in the lite edition only 9eSIM keeps it.
+  lite:
+    tabs: []
+
   esim9:
     tabs:
       - title: "esim.cc"

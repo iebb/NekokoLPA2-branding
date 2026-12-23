@@ -79,7 +79,7 @@ android {
     productFlavors {
         create("privileged") {
             dimension = "version"
-            manifestPlaceholders["appName"] = "NLPA P"
+            manifestPlaceholders["appName"] = "NLPA Pro Rooted"
             if (hasSigningValues("esim9")) {
                 signingConfig = signingConfigs.getByName("esim9")
             }
@@ -88,7 +88,7 @@ android {
         create("normal") {
             dimension = "version"
             applicationIdSuffix = ".std"
-            manifestPlaceholders["appName"] = "NekokoLPA"
+            manifestPlaceholders["appName"] = "NLPA Pro"
             if (hasSigningValues("esim9")) {
                 signingConfig = signingConfigs.getByName("esim9")
             }
@@ -123,7 +123,7 @@ android {
         create("store") {
             dimension = "version"
             applicationId = "ee.nekoko.nlpa"
-            manifestPlaceholders["appName"] = "NekokoLPA"
+            manifestPlaceholders["appName"] = "NLPA Pro"
             if (hasSigningValues("community")) {
                 signingConfig = signingConfigs.getByName("community")
             }
@@ -131,9 +131,18 @@ android {
         create("community") {
             dimension = "version"
             applicationId = "ee.nekoko.nlpa2.sekiu"
-            manifestPlaceholders["appName"] = "NekokoLPA 2 Community"
+            manifestPlaceholders["appName"] = "NLPA Pro Community"
             if (hasSigningValues("community")) {
                 signingConfig = signingConfigs.getByName("community")
+            }
+        }
+        // The lite edition; its Play app is signed with the 9eSIM key too.
+        create("lite") {
+            dimension = "version"
+            applicationId = "ee.nekoko.lpa"
+            manifestPlaceholders["appName"] = "NekokoLPA"
+            if (hasSigningValues("esim9")) {
+                signingConfig = signingConfigs.getByName("esim9")
             }
         }
         create("esim9") {
@@ -158,6 +167,9 @@ android {
         }
         getByName("sekiu") {
             res.setSrcDirs(listOf("../../../icons/icon-sekiu/android/res"))
+        }
+        getByName("lite") {
+            res.setSrcDirs(listOf("../../../icons/icon-teal/android/res"))
         }
         getByName("esim9") {
             res.setSrcDirs(listOf("../../../icons/icon-9esim-v2/android/res"))
