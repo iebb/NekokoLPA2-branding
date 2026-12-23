@@ -78,6 +78,13 @@ jobs:
           submodules: true
           fetch-depth: 2
 
+      # The Wi-Fi calling engine is Go, built inside the Gradle build.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 1.26.7
+          cache-dependency-path: NekokoLPA2/mobilecore/go.sum
+
       # Pinned there so a stable-channel release cannot change the toolchain
       # under us: 3.47.2 raised the Gradle/AGP/Kotlin minimums to errors and
       # broke the 2.2.4 Android build. Bump deliberately, with a build to check.

@@ -58,6 +58,8 @@ Notes:
   scripts; left empty, the app still builds.
 - The QRTR reader brings a Rust crate (`rust_builder/`, Android only), so an
   Android build needs Rust 1.89 or later; other platforms do not compile it.
+- The Wi-Fi calling engine is Go (`mobilecore/`). Gradle builds it for Android,
+  and `scripts/build_ios_vowifi.sh` for iOS, so both need Go 1.26.3 or later.
 
 ## Local workflow
 All Flutter/Dart commands should be executed from the `NekokoLPA2/` directory, with the overlay linked.
