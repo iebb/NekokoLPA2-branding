@@ -303,12 +303,11 @@ class AppStore:
         localizations = self.request(f"{version_path}/appStoreVersionLocalizations",
                                      query={"limit": 200})["data"]
         names = self.names() if TARGET.startswith("NEKOKO") else {}
+        # Apple only accepts What's New for updates.
+        is_update = any(item["attributes"]["appVersionState"] == "READY_FOR_DISTRIBUTION"
+                        for item in versions)
         for locale in localizations:
-            # Apple only accepts What's New for updates.
-            attributes = {"whatsNew": notes} if any(
-                item["attributes"]["appVersionState"] == "READY_FOR_DISTRIBUTION"
-                for item in versions
-            ) else {}
+            attributes = {"whatsNew": notes} if is_update else {}
             current = locale["attributes"].get("keywords")
             keywords = searchable_keywords(current, names.get(locale["attributes"]["locale"]))
             if keywords != current:

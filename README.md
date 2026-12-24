@@ -147,7 +147,8 @@ After a publish script runs, artifacts will be in `release/vX.X.X/`:
 
 **iOS/macOS (automatically uploaded to TestFlight):**
 - Uploaded via `xcrun altool`
-- Available at: https://testflight.apple.com/join/bP38fzC4
+- [NLPA Pro builds](https://appstoreconnect.apple.com/apps/6851485891/testflight)
+- [NekokoLPA builds](https://appstoreconnect.apple.com/apps/6757540723/testflight)
 
 **Web:**
 - Public release source is built and deployed to [web.lpa.ee](https://web.lpa.ee) in KosmoNeko's `weblpa` Pages project; see [the web release guide](NekokoLPA2/docs/web-release.md).

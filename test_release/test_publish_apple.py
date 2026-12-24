@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 from pathlib import Path
 import unittest
@@ -31,7 +32,7 @@ class KeywordsTest(unittest.TestCase):
     def test_keywords_over_the_limit_are_left_alone(self):
         self.assertEqual(load().searchable_keywords('x' * 95, 'NLPA Pro'), 'x' * 95)
 
-    def submit(self, target, name):
+    def submit(self, target, name, *, first_release=False):
         module = load(target)
         sent = {}
 
@@ -43,6 +44,9 @@ class KeywordsTest(unittest.TestCase):
                 if path.endswith('/appStoreVersions'):
                     data = [{'id': 'v', 'attributes': {'versionString': module.VERSION,
                                                        'appVersionState': 'PREPARE_FOR_SUBMISSION'}}]
+                    if not first_release:
+                        data.append({'id': 'prior', 'attributes': {'versionString': '2.10.0',
+                                                                   'appVersionState': 'READY_FOR_DISTRIBUTION'}})
                 elif path == 'appStoreVersions/v/appStoreVersionLocalizations':
                     data = [{'id': 'l', 'attributes': {'locale': 'en-US', 'keywords': 'eSIM'}}]
                 elif path.endswith('/appInfos'):
@@ -62,11 +66,56 @@ class KeywordsTest(unittest.TestCase):
         Fake({}).submit({'id': 'b'}, 'Notes')
         return sent
 
+    def test_first_release_has_no_whats_new(self):
+        for target in ('NEKOKO_IOS', 'NEKOKO_MACOS'):
+            with self.subTest(target=target):
+                self.assertEqual(self.submit(target, 'NLPA Pro', first_release=True),
+                                 {'keywords': 'NekokoLPA,eSIM'})
+
     def test_submission_follows_the_name_of_the_next_version(self):
         self.assertEqual(self.submit('NEKOKO_IOS', 'NLPA Pro'),
                          {'whatsNew': 'Notes', 'keywords': 'NekokoLPA,eSIM'})
         self.assertEqual(self.submit('NEKOKO_IOS', 'NekokoLPA 2'), {'whatsNew': 'Notes'})
         self.assertEqual(self.submit('ESIM9_IOS', '9eSIM'), {'whatsNew': 'Notes'})
+
+
+class AppleTargetTest(unittest.TestCase):
+    def test_universal_purchase_and_existing_upgrade_path(self):
+        flavors = json.loads((ROOT / 'private/scripts/flavors.json').read_text())
+        for suffix, platform in [('IOS', 'IOS'), ('MACOS', 'MAC_OS')]:
+            for prefix, app, bundle, flavor in [
+                ('NEKOKO', '6851485891', 'ee.nekoko.nlpa.pro', 'std'),
+                ('LITE', '6757540723', 'ee.nekoko.nlpa2', 'lite'),
+            ]:
+                with self.subTest(prefix=prefix, platform=platform):
+                    m = load(f'{prefix}_{suffix}')
+                    self.assertEqual((m.APP_ID, m.BUNDLE_ID, m.PLATFORM, m.FLAVOR),
+                                     (app, bundle, platform, flavor))
+                    self.assertEqual(flavors[flavor]['bundle_id'], bundle)
+        self.assertEqual(flavors['store']['bundle_id'], flavors['std']['bundle_id'])
+
+    def test_lite_upload_waits_for_pro_release(self):
+        for target in ('LITE_IOS', 'LITE_MACOS'):
+            m = load(target)
+            with self.subTest(target=target), patch.object(m, 'verify_package'), patch.object(m, 'AppStore') as store:
+                api = store.return_value
+                api.request.side_effect = [
+                    {'data': {'attributes': {'bundleId': m.BUNDLE_ID}}},
+                    {'data': [{'attributes': {'appVersionState': 'PENDING_DEVELOPER_RELEASE'}}]},
+                ]
+                with self.assertRaisesRegex(SystemExit, 'Wait for NLPA Pro'):
+                    m.publish({}, 'upload')
+                self.assertEqual(api.request.call_args.args[0], f'apps/{m.PRO_ID}/appStoreVersions')
+                api.find_build.assert_not_called()
+
+    def test_mismatched_app_is_never_uploaded(self):
+        m = load('NEKOKO_IOS')
+        with patch.object(m, 'verify_package'), patch.object(m, 'AppStore') as store:
+            api = store.return_value
+            api.request.return_value = {'data': {'attributes': {'bundleId': 'ee.nekoko.nlpa2'}}}
+            with self.assertRaisesRegex(SystemExit, 'bundle ID'):
+                m.publish({}, 'upload')
+            api.find_build.assert_not_called()
 
 
 if __name__ == '__main__':
