@@ -128,12 +128,10 @@ NekokoLPA and 9eSIM are the lite edition, described in
 [build variants](NekokoLPA2/docs/build-variants.md#editions).
 
 `PLAY_BUILD_ONLY=1 ./publish_play.sh --lite` builds NekokoLPA's signed bundle
-without uploading it. Google's API cannot create an app or take its first
-bundle, so both happen in Play Console. When creating it, choose the 9eSIM key
-as the **app signing key**: cards check the certificate of the installed app,
-not of the upload. Until the app exists, releases skip it with a warning.
+without uploading it. Google Play signs the installed app with the 9eSIM key,
+because cards check the certificate of the installed app, not of the upload.
 
-While Google is reviewing NekokoLPA, releases skip it with a warning too, because
+While Google is reviewing NekokoLPA, releases skip it with a warning, because
 a new upload would cancel that review. After the review, run **Publish Android**
 again with `play_only`, or leave it to the next release.
 
