@@ -78,7 +78,9 @@ if [[ "$TARGET" == "--all" || "$TARGET" == "--lite" ]]; then
   LITE_AAB_DST="$OUTPUTS_DIR/app-lite-release.aab"
   cp "$LITE_AAB_SRC" "$LITE_AAB_DST"
   # Google's API cannot create an app; it leaves a draft release until the app is published.
-  TARGET_ARGS+=(--target "ee.nekoko.lpa=$LITE_AAB_DST" --skip-missing ee.nekoko.lpa)
+  # A new release would cancel a review in progress, so that review is left to finish first.
+  TARGET_ARGS+=(--target "ee.nekoko.lpa=$LITE_AAB_DST" --skip-missing ee.nekoko.lpa
+    --keep-review ee.nekoko.lpa)
 fi
 
 if [[ "$TARGET" == "--all" || "$TARGET" == "--esim9" ]]; then

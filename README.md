@@ -133,6 +133,10 @@ bundle, so both happen in Play Console. When creating it, choose the 9eSIM key
 as the **app signing key**: cards check the certificate of the installed app,
 not of the upload. Until the app exists, releases skip it with a warning.
 
+While Google is reviewing NekokoLPA, releases skip it with a warning too, because
+a new upload would cancel that review. After the review, run **Publish Android**
+again with `play_only`, or leave it to the next release.
+
 ## Release Artifacts
 
 After a publish script runs, artifacts will be in `release/vX.X.X/`:
