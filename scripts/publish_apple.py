@@ -23,6 +23,7 @@ APP_ID, BUNDLE_ID, PLATFORM, FLAVOR = {
     "NEKOKO_IOS": (PRO_ID, "ee.nekoko.nlpa.pro", "IOS", "std"),
     "NEKOKO_MACOS": (PRO_ID, "ee.nekoko.nlpa.pro", "MAC_OS", "std"),
     "LITE_IOS": ("6757540723", "ee.nekoko.nlpa2", "IOS", "lite"),
+    "LITE_MACOS": ("6757540723", "ee.nekoko.nlpa2", "MAC_OS", "lite"),
     "ESIM9_IOS": ("6746965678", "com.9esim.nlpa", "IOS", "esim9"),
 }[TARGET]
 IS_MAC = PLATFORM == "MAC_OS"
@@ -182,6 +183,8 @@ def verify_package():
             app, = expanded.glob("**/*.app")
             check_readable(app)
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+            if FLAVOR in {"std", "lite"} and app.stem != info["CFBundleName"]:
+                raise SystemExit(f"Unexpected Mac app filename {app.name}")
             caps = plistlib.loads(output("codesign", "-d", "--entitlements", ":-", str(app)))
             if caps.get("com.apple.security.app-sandbox") is not True:
                 raise SystemExit("The Mac App Store package is missing App Sandbox")

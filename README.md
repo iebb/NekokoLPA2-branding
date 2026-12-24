@@ -72,8 +72,8 @@ git push origin master
 
 Run **Publish Apple** from GitHub Actions on `master` to build NLPA Pro for
 iOS and macOS as a universal purchase (Apple ID `6851485891`) and 9eSIM for iOS.
-The separate `LITE_IOS` target uses the former NekokoLPA 2 record (`6757540723`)
-and its original iOS credentials. Uploads to that listing wait for Pro to be live.
+The separate `LITE_IOS` and `LITE_MACOS` targets use the former NekokoLPA 2
+record (`6757540723`) and its original signing credentials. Uploads to that listing wait for Pro to be live.
 Choose `verify` for a signed build check,
 `upload` to deliver the build to App Store Connect, or `submit` to upload and
 send it to App Review. Enter release notes for `submit`. When NLPA Pro's App
