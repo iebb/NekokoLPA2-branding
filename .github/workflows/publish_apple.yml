@@ -33,7 +33,6 @@ permissions:
 
 env:
   GM_PSK_URL: https://key.9esim.com/psk
-  APPLE_LITE_APP_ID: ${{ vars.APPLE_LITE_APP_ID }}
 
 jobs:
   apple:
@@ -102,7 +101,7 @@ jobs:
       - name: Sign and verify store package
         env:
           APPLE_TARGET: ${{ matrix.target }}
-          APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', matrix.target)] }}
+          APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', matrix.target == 'LITE_IOS' && 'NEKOKO_IOS' || matrix.target)] }}
         run: python3 scripts/publish_apple.py export
 
       - name: Install App Store Connect client dependency
@@ -113,7 +112,7 @@ jobs:
         if: inputs.action != 'verify'
         env:
           APPLE_TARGET: ${{ matrix.target }}
-          APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', matrix.target)] }}
+          APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', matrix.target == 'LITE_IOS' && 'NEKOKO_IOS' || matrix.target)] }}
           PUBLISH_ACTION: ${{ inputs.action }}
           WHATS_NEW: ${{ inputs.whats_new }}
         run: python3 scripts/publish_apple.py "$PUBLISH_ACTION"

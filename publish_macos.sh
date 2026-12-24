@@ -71,5 +71,5 @@ else
     xcrun altool --upload-app --type macos -f "$PKG_FILE" --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER_ID"
     echo ""
     echo "✅ macOS uploaded to TestFlight!"
-    echo "   https://testflight.apple.com/join/bP38fzC4"
+    echo "   https://appstoreconnect.apple.com/apps/6851485891/testflight"
 fi

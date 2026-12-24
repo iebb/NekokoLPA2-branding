@@ -13,7 +13,7 @@ API_ISSUER_ID="2f922ec9-498c-4f58-a2e7-7ee0b0bb0f2a"
 
 cd "$NLPA2_DIR"
 
-# The published TestFlight app is the standard NekokoLPA 2 App Store flavor.
+# The published TestFlight app is the NLPA Pro App Store flavor.
 python3 scripts/prepare_flavor.py std
 
 # The reader-backed iOS VoWiFi plugin links a source-built Go framework and
@@ -56,4 +56,4 @@ xcrun altool --upload-app --type ios -f "$IPA_FILE" --apiKey "$API_KEY_ID" --api
 
 echo ""
 echo "✅ iOS uploaded to TestFlight!"
-echo "   https://testflight.apple.com/join/bP38fzC4"
+echo "   https://appstoreconnect.apple.com/apps/6851485891/testflight"

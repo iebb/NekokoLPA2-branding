@@ -159,6 +159,11 @@ android {
 
 
     sourceSets {
+        listOf("normal", "store", "privileged").forEach { flavor ->
+            getByName(flavor) {
+                res.setSrcDirs(listOf("../../../icons/icon-black-gold/android/res"))
+            }
+        }
         getByName("m") {
             res.setSrcDirs(listOf("../../../icons/icon-multi/android/res"))
         }
@@ -169,7 +174,7 @@ android {
             res.setSrcDirs(listOf("../../../icons/icon-sekiu/android/res"))
         }
         getByName("lite") {
-            res.setSrcDirs(listOf("../../../icons/icon-teal/android/res"))
+            res.setSrcDirs(listOf("../../../icons/icon-blue/android/res"))
         }
         getByName("esim9") {
             res.setSrcDirs(listOf("../../../icons/icon-9esim-v2/android/res"))

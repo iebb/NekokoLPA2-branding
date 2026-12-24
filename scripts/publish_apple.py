@@ -18,11 +18,11 @@ from zipfile import ZipFile
 
 APP = Path(__file__).resolve().parents[1] / "NekokoLPA2"
 TARGET = os.environ["APPLE_TARGET"]
+PRO_ID = "6851485891"
 APP_ID, BUNDLE_ID, PLATFORM, FLAVOR = {
-    "NEKOKO_IOS": ("6757540723", "ee.nekoko.nlpa2", "IOS", "std"),
-    "NEKOKO_MACOS": ("6757540723", "ee.nekoko.nlpa2", "MAC_OS", "std"),
-    # App Store Connect assigns the ID when the app is created there.
-    "LITE_IOS": (os.environ.get("APPLE_LITE_APP_ID", ""), "ee.nekoko.lpa", "IOS", "lite"),
+    "NEKOKO_IOS": (PRO_ID, "ee.nekoko.nlpa.pro", "IOS", "std"),
+    "NEKOKO_MACOS": (PRO_ID, "ee.nekoko.nlpa.pro", "MAC_OS", "std"),
+    "LITE_IOS": ("6757540723", "ee.nekoko.nlpa2", "IOS", "lite"),
     "ESIM9_IOS": ("6746965678", "com.9esim.nlpa", "IOS", "esim9"),
 }[TARGET]
 IS_MAC = PLATFORM == "MAC_OS"
@@ -45,6 +45,9 @@ def output(*args):
 
 def build_archive():
     WORK.mkdir(parents=True, exist_ok=True)
+    flavor = json.loads((APP / "scripts/flavors.json").read_text())[FLAVOR]
+    if flavor["bundle_id"] != BUNDLE_ID:
+        raise SystemExit(f"Unexpected Apple bundle ID for {TARGET}")
     run("python3", "scripts/prepare_flavor.py", FLAVOR)
     defines = [f"--dart-define=APP_VARIANT={FLAVOR}", f"--dart-define=GM_PSK_URL={ENDPOINT}"]
     if FLAVOR == "esim9":
@@ -101,21 +104,21 @@ def export_package(config):
         chain = str(directory / "signing.keychain-db")
         password = secrets.token_hex(24)
         previous = shlex.split(output("security", "list-keychains", "-d", "user").decode())
-        profile_data = base64.b64decode(config["profile"])
-        suffix = ".provisionprofile" if IS_MAC else ".mobileprovision"
-        source = directory / f"app{suffix}"
-        source.write_bytes(profile_data)
-        profile = plistlib.loads(output("security", "cms", "-D", "-i", str(source)))
-        entitlements = profile["Entitlements"]
-        profile_app = entitlements.get("application-identifier") or entitlements.get(
-            "com.apple.application-identifier"
-        )
-        team, = profile["TeamIdentifier"]
-        if profile_app != f"{team}.{BUNDLE_ID}":
-            raise SystemExit(f"Provisioning profile belongs to {profile_app}")
-        profiles = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
-        profiles.mkdir(parents=True, exist_ok=True)
-        installed = profiles / f"{profile['UUID']}{suffix}"
+        # Xcode manages profiles for Kosmoneko using the team's API key.
+        # The older credentials also contain a profile for the former app.
+        team = json.loads((APP / "scripts/flavors.json").read_text())[FLAVOR]["development_team"]
+        installed = None
+        if FLAVOR == "esim9":
+            profile_data = base64.b64decode(config["profile"])
+            source = directory / "app.mobileprovision"
+            source.write_bytes(profile_data)
+            profile = plistlib.loads(output("security", "cms", "-D", "-i", str(source)))
+            profile_app = profile["Entitlements"]["application-identifier"]
+            if profile_app != f"{team}.{BUNDLE_ID}":
+                raise SystemExit(f"Provisioning profile belongs to {profile_app}")
+            profiles = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
+            profiles.mkdir(parents=True, exist_ok=True)
+            installed = profiles / f"{profile['UUID']}.mobileprovision"
         run("security", "create-keychain", "-p", password, chain)
         try:
             run("security", "unlock-keychain", "-p", password, chain)
@@ -129,7 +132,8 @@ def export_package(config):
             run("security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:",
                 "-s", "-k", password, chain, stdout=subprocess.DEVNULL)
             run("security", "list-keychains", "-d", "user", "-s", chain, *previous)
-            installed.write_bytes(profile_data)
+            if installed:
+                installed.write_bytes(profile_data)
             options = {
                 "method": "app-store-connect",
                 "teamID": team,
@@ -151,7 +155,8 @@ def export_package(config):
                 "-authenticationKeyID", config["key_id"],
                 "-authenticationKeyIssuerID", config["issuer_id"])
         finally:
-            installed.unlink(missing_ok=True)
+            if installed:
+                installed.unlink(missing_ok=True)
             run("security", "list-keychains", "-d", "user", "-s", *previous)
             run("security", "delete-keychain", chain)
     verify_package()
@@ -296,11 +301,17 @@ class AppStore:
                                      query={"limit": 200})["data"]
         names = self.names() if TARGET.startswith("NEKOKO") else {}
         for locale in localizations:
-            attributes = {"whatsNew": notes}
+            # Apple only accepts What's New for updates.
+            attributes = {"whatsNew": notes} if any(
+                item["attributes"]["appVersionState"] == "READY_FOR_DISTRIBUTION"
+                for item in versions
+            ) else {}
             current = locale["attributes"].get("keywords")
             keywords = searchable_keywords(current, names.get(locale["attributes"]["locale"]))
             if keywords != current:
                 attributes["keywords"] = keywords
+            if not attributes:
+                continue
             self.resource(f"appStoreVersionLocalizations/{locale['id']}", "PATCH", {
                 "type": "appStoreVersionLocalizations", "id": locale["id"],
                 "attributes": attributes,
@@ -367,12 +378,19 @@ def relationship(kind, identifier):
 
 def publish(config, action):
     notes = os.environ.get("WHATS_NEW", "").strip()
-    if not APP_ID:
-        raise SystemExit("Create the app in App Store Connect and set the APPLE_LITE_APP_ID variable")
     if action == "submit" and not notes:
         raise SystemExit("Release notes are required for submission")
     package = verify_package()
     api = AppStore(config)
+    app = api.request(f"apps/{APP_ID}")["data"]["attributes"]
+    if app["bundleId"] != BUNDLE_ID:
+        raise SystemExit("App Store Connect bundle ID does not match the package")
+    if FLAVOR == "lite":
+        live = api.request(f"apps/{PRO_ID}/appStoreVersions", query={
+            "filter[platform]": PLATFORM, "limit": 100,
+        })["data"]
+        if not any(v["attributes"]["appVersionState"] == "READY_FOR_DISTRIBUTION" for v in live):
+            raise SystemExit("Wait for NLPA Pro to be released before uploading Lite")
     build = api.find_build()
     if build and build["attributes"]["processingState"] not in {"VALID", "PROCESSING"}:
         raise SystemExit(f"Build {BUILD} processing state: {build['attributes']['processingState']}")

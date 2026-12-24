@@ -71,13 +71,14 @@ git push origin master
 ```
 
 Run **Publish Apple** from GitHub Actions on `master` to build NLPA Pro for
-iOS and macOS and 9eSIM for iOS. The `LITE_IOS` target builds NekokoLPA; it is
-not part of `all`, and needs the `APPLE_LITE_IOS` secret and the
-`APPLE_LITE_APP_ID` variable. Choose `verify` for a signed build check,
+iOS and macOS as a universal purchase (Apple ID `6851485891`) and 9eSIM for iOS.
+The separate `LITE_IOS` target uses the former NekokoLPA 2 record (`6757540723`)
+and its original iOS credentials. Uploads to that listing wait for Pro to be live.
+Choose `verify` for a signed build check,
 `upload` to deliver the build to App Store Connect, or `submit` to upload and
 send it to App Review. Enter release notes for `submit`. When NLPA Pro's App
-Store name does not contain NekokoLPA, `submit` adds it to the keywords. Each
-target uses its own `APPLE_*` Actions secret in this repository. The workflow takes
+Store name does not contain NekokoLPA, `submit` adds it to the keywords. Xcode
+manages Kosmoneko provisioning with the existing team signing credentials. The workflow takes
 the version and build number from the pinned NekokoLPA2 source.
 
 Every workflow runs on GitHub-hosted runners, which are free for this public
@@ -119,8 +120,8 @@ If a platform fails, you can rerun just that platform locally:
 
 | App | Google Play | App Store | Source |
 | --- | --- | --- | --- |
-| NLPA Pro | `ee.nekoko.nlpa` | `ee.nekoko.nlpa2` | this repository, `std` / `store` flavors |
-| NekokoLPA | `ee.nekoko.lpa` | `ee.nekoko.lpa` | this repository, `lite` flavor |
+| NLPA Pro | `ee.nekoko.nlpa` | `ee.nekoko.nlpa.pro` | this repository, `std` / `store` flavors |
+| NekokoLPA | `ee.nekoko.lpa` | `ee.nekoko.nlpa2` | this repository, `lite` flavor |
 | 9eSIM | `ee.nekoko.nlpa.flavor1` | `com.9esim.nlpa` | this repository, `esim9` flavor |
 | NLPA 1 Classic | `ee.nekoko.nlpa1` | `ee.nekoko.nlpa` | [iebb/NekokoLPA](https://github.com/iebb/NekokoLPA) |
 

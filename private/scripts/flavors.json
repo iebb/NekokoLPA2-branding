@@ -1,8 +1,8 @@
 {
   "lite": {
-    "logo": "assets/logo-teal.png",
-    "icon_path": "../icons/icon-teal",
-    "bundle_id": "ee.nekoko.lpa",
+    "logo": "assets/logo-std.png",
+    "icon_path": "../icons/icon-blue",
+    "bundle_id": "ee.nekoko.nlpa2",
     "app_name": "NekokoLPA",
     "development_team": "9733K94JUG",
     "lite": true
@@ -37,23 +37,26 @@
     "development_team": "9733K94JUG"
   },
   "privileged": {
-    "logo": "assets/logo-std.png",
-    "icon_path": "../icons/icon-blue",
+    "logo": "assets/logo-pro.png",
+    "icon_path": "../icons/icon-black-gold",
+    "apple_icon": "ProIcon",
     "bundle_id": "com.nekoko.lpa.privileged",
     "app_name": "NLPA Pro Rooted",
     "development_team": "9733K94JUG"
   },
   "std": {
-    "logo": "assets/logo-std.png",
-    "icon_path": "../icons/icon-blue",
-    "bundle_id": "ee.nekoko.nlpa2",
+    "logo": "assets/logo-pro.png",
+    "icon_path": "../icons/icon-black-gold",
+    "apple_icon": "ProIcon",
+    "bundle_id": "ee.nekoko.nlpa.pro",
     "app_name": "NLPA Pro",
     "development_team": "9733K94JUG"
   },
   "store": {
-    "logo": "assets/logo-std.png",
-    "icon_path": "../icons/icon-blue",
-    "bundle_id": "ee.nekoko.nlpa2",
+    "logo": "assets/logo-pro.png",
+    "icon_path": "../icons/icon-black-gold",
+    "apple_icon": "ProIcon",
+    "bundle_id": "ee.nekoko.nlpa.pro",
     "app_name": "NLPA Pro",
     "development_team": "9733K94JUG"
   },
