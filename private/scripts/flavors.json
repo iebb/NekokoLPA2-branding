@@ -23,8 +23,8 @@
     "development_team": "9733K94JUG"
   },
   "sekiu": {
-    "logo": "assets/logo-sekiu.png",
-    "icon_path": "../icons/icon-sekiu",
+    "logo": "assets/logo-pro.png",
+    "icon_path": "../icons/icon-black-gold",
     "bundle_id": "com.nekoko.lpa.sekiu",
     "app_name": "NLPA Community",
     "development_team": "9733K94JUG"
@@ -61,8 +61,8 @@
     "development_team": "9733K94JUG"
   },
   "community": {
-    "logo": "assets/logo-sekiu.png",
-    "icon_path": "../icons/icon-sekiu",
+    "logo": "assets/logo-pro.png",
+    "icon_path": "../icons/icon-black-gold",
     "bundle_id": "ee.nekoko.nlpa2.sekiu",
     "app_name": "NLPA Pro Community",
     "development_team": "9733K94JUG"

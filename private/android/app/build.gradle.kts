@@ -159,7 +159,8 @@ android {
 
 
     sourceSets {
-        listOf("normal", "store", "privileged").forEach { flavor ->
+        // Community and sekiu share the NLPA Pro C package.
+        listOf("normal", "store", "privileged", "community", "sekiu").forEach { flavor ->
             getByName(flavor) {
                 res.setSrcDirs(listOf("../../../icons/icon-black-gold/android/res"))
             }
@@ -169,9 +170,6 @@ android {
         }
         getByName("lineage") {
             res.setSrcDirs(listOf("../../../icons/icon-multi/android/res"))
-        }
-        getByName("sekiu") {
-            res.setSrcDirs(listOf("../../../icons/icon-sekiu/android/res"))
         }
         getByName("lite") {
             res.setSrcDirs(listOf("../../../icons/icon-blue/android/res"))

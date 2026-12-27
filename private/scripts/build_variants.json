@@ -8,8 +8,8 @@
         "ks": "signer/community.jks"
       }
     ],
-    "icon_dir": "icons/icon-sekiu/android/res",
-    "logo_file": "NekokoLPA2/assets/logo_sekiu.png"
+    "icon_dir": "icons/icon-black-gold/android/res",
+    "logo_file": "NekokoLPA2/assets/logo-pro.png"
   },
   {
     "suffix": "multi",
@@ -56,7 +56,7 @@
         "ks": "signer/community.jks"
       }
     ],
-    "icon_dir": "android/app/src/main/res",
+    "icon_dir": "icons/icon-black-gold/android/res",
     "logo_file": "NekokoLPA2/assets/logo-pro.png"
   }
 ]
