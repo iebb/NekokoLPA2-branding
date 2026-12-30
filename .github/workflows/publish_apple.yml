@@ -22,6 +22,7 @@ on:
           - verify
           - upload
           - submit
+          - submit_existing
       whats_new:
         description: Release notes (required for submit)
         type: string
@@ -43,7 +44,7 @@ jobs:
   apple:
     if: github.ref == 'refs/heads/master'
     # App Store Connect requires the iOS 27 SDK from April 2027.
-    runs-on: ${{ inputs.use_macos_26 && 'macos-26' || 'xcode-27' }}
+    runs-on: ${{ inputs.action == 'submit_existing' && 'ubuntu-latest' || inputs.use_macos_26 && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 60
     env:
       SIGNING_TARGET: ${{ matrix.target == 'LITE_IOS' && 'NEKOKO_IOS' || matrix.target == 'LITE_MACOS' && 'NEKOKO_MACOS' || matrix.target }}
@@ -56,7 +57,7 @@ jobs:
 
     steps:
       - name: Prefer Xcode 27 on the fallback image
-        if: inputs.use_macos_26
+        if: inputs.use_macos_26 && inputs.action != 'submit_existing'
         run: |
           for app in /Applications/Xcode_27.app /Applications/Xcode_27.*.app; do
             if [[ -d "$app" && "$app" =~ Xcode_27(\.[0-9]+)*\.app$ ]]; then
@@ -70,8 +71,13 @@ jobs:
         env:
           PUBLISH_ACTION: ${{ inputs.action }}
           WHATS_NEW: ${{ inputs.whats_new }}
+          APP_TAG: ${{ inputs.app_tag }}
         run: |
-          if [[ "$PUBLISH_ACTION" == submit && -z "${WHATS_NEW//[[:space:]]/}" ]]; then
+          if [[ "$PUBLISH_ACTION" == submit_existing && -z "$APP_TAG" ]]; then
+            echo "::error::Select the release tag whose existing build should be submitted."
+            exit 1
+          fi
+          if [[ "$PUBLISH_ACTION" == submit* && -z "${WHATS_NEW//[[:space:]]/}" ]]; then
             echo "::error::Enter release notes to submit for review."
             exit 1
           fi
@@ -91,15 +97,17 @@ jobs:
           git -C NekokoLPA2 log -1 --oneline
 
       - name: Read the Flutter version from the app
+        if: inputs.action != 'submit_existing'
         run: ./scripts/flutter_version.sh >> "$GITHUB_ENV"
 
       - uses: subosito/flutter-action@v2
+        if: inputs.action != 'submit_existing'
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
 
       - uses: actions/setup-go@v5
-        if: matrix.target == 'NEKOKO_IOS'
+        if: matrix.target == 'NEKOKO_IOS' && inputs.action != 'submit_existing'
         with:
           go-version-file: NekokoLPA2/mobilecore/go.mod
           cache-dependency-path: NekokoLPA2/mobilecore/go.sum
@@ -109,14 +117,17 @@ jobs:
           python-version: '3.12'
 
       - name: Assemble app
+        if: inputs.action != 'submit_existing'
         run: ./scripts/assemble.sh --copy
 
       - name: Build archive
+        if: inputs.action != 'submit_existing'
         env:
           APPLE_TARGET: ${{ matrix.target }}
         run: python3 scripts/publish_apple.py build
 
       - name: Sign and verify store package
+        if: inputs.action != 'submit_existing'
         env:
           APPLE_TARGET: ${{ matrix.target }}
           APPLE_CREDENTIALS: ${{ secrets[format('APPLE_{0}', env.SIGNING_TARGET)] }}

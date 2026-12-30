@@ -120,3 +120,38 @@ class AppleTargetTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExistingUploadTest(unittest.TestCase):
+    def test_matches_only_the_same_app_platform_version_and_build(self):
+        m = load('ESIM9_IOS')
+        api = m.AppStore({})
+        attrs = dict(platform=m.PLATFORM, cfBundleShortVersionString=m.VERSION,
+                     cfBundleVersion=m.BUILD, state={'state': 'PROCESSING'})
+        with patch.object(api, 'request') as request:
+            for change in ({'platform': 'MAC_OS'}, {'cfBundleVersion': '1'},
+                           {'cfBundleShortVersionString': '1.0.0'}, {'state': {'state': 'AWAITING_UPLOAD'}}):
+                request.return_value = {'data': [{'attributes': dict(attrs, **change)}]}
+                self.assertFalse(api.upload_received())
+            request.return_value = {'data': [{'attributes': attrs}]}
+            self.assertTrue(api.upload_received())
+            self.assertEqual(request.call_args.args[0], 'apps/6746965678/buildUploads')
+
+    @patch.dict(os.environ, {'WHATS_NEW': 'Notes'})
+    def test_resume_never_builds_or_uploads(self):
+        m = load('ESIM9_IOS')
+        with patch.object(m, 'AppStore') as store, patch.object(m, 'run') as run, \
+                patch.object(m, 'verify_package') as verify:
+            api = store.return_value
+            api.request.return_value = {'data': {'attributes': {'bundleId': m.BUNDLE_ID}}}
+            api.find_build.return_value = None
+            api.upload_received.return_value = False
+            with self.assertRaisesRegex(SystemExit, 'no upload'):
+                m.publish({}, 'submit_existing')
+            build = {'attributes': {'processingState': 'VALID', 'usesNonExemptEncryption': False}}
+            api.find_build.side_effect = [None, build]
+            api.upload_received.return_value = True
+            m.publish({}, 'submit_existing')
+            api.submit.assert_called_once_with(build, 'Notes')
+            run.assert_not_called()
+            verify.assert_not_called()

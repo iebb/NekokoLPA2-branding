@@ -76,7 +76,10 @@ The separate `LITE_IOS` and `LITE_MACOS` targets use the former NekokoLPA 2
 record (`6757540723`) and its original signing credentials. Uploads to that listing wait for Pro to be live.
 Choose `verify` for a signed build check,
 `upload` to deliver the build to App Store Connect, or `submit` to upload and
-send it to App Review. Enter release notes for `submit`. When NLPA Pro's App
+send it to App Review. If Apple accepted the binary but processing outlasted
+the workflow, use `submit_existing` with its exact app tag to resume on Linux.
+This action checks the app, platform, version and build and never uploads a
+binary. Both submission actions need release notes. When NLPA Pro's App
 Store name does not contain NekokoLPA, `submit` adds it to the keywords. Xcode
 manages Kosmoneko provisioning with the existing team signing credentials. The workflow takes
 the version and build number from the pinned NekokoLPA2 source.

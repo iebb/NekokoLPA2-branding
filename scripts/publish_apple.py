@@ -245,6 +245,21 @@ class AppStore:
     def resource(self, path, method, data):
         return self.request(path, method, payload={"data": data}).get("data")
 
+    def upload_received(self):
+        # Apple can accept the binary long before it appears under /builds.
+        uploads = self.request(f"apps/{APP_ID}/buildUploads", query={"limit": 200})["data"]
+        for upload in uploads:
+            attrs = upload["attributes"]
+            if (attrs["platform"], attrs["cfBundleShortVersionString"],
+                    attrs["cfBundleVersion"]) != (PLATFORM, VERSION, BUILD):
+                continue
+            state = attrs["state"]["state"]
+            if state in {"PROCESSING", "COMPLETE"}:
+                return True
+            if attrs.get("uploadedDate"):
+                raise SystemExit(f"Apple received build {BUILD} but reports {state}")
+        return False
+
     def find_build(self):
         response = self.request("builds", query={
             "filter[app]": APP_ID, "filter[version]": BUILD, "include": "preReleaseVersion",
@@ -380,9 +395,9 @@ def relationship(kind, identifier):
 
 def publish(config, action):
     notes = os.environ.get("WHATS_NEW", "").strip()
-    if action == "submit" and not notes:
+    if action in {"submit", "submit_existing"} and not notes:
         raise SystemExit("Release notes are required for submission")
-    package = verify_package()
+    package = None if action == "submit_existing" else verify_package()
     api = AppStore(config)
     app = api.request(f"apps/{APP_ID}")["data"]["attributes"]
     if app["bundleId"] != BUNDLE_ID:
@@ -396,7 +411,9 @@ def publish(config, action):
     build = api.find_build()
     if build and build["attributes"]["processingState"] not in {"VALID", "PROCESSING"}:
         raise SystemExit(f"Build {BUILD} processing state: {build['attributes']['processingState']}")
-    if build is None:
+    if build is None and not api.upload_received():
+        if package is None:
+            raise SystemExit(f"Apple has no upload of {VERSION} ({BUILD}) for {PLATFORM}")
         with tempfile.TemporaryDirectory(dir=WORK) as scratch:
             write_key(config, Path(scratch))
             run("xcrun", "altool", "--upload-app", "--type", "macos" if IS_MAC else "ios",
@@ -405,7 +422,7 @@ def publish(config, action):
     if action == "upload":
         print(f"Build {BUILD} delivered to App Store Connect.")
         return
-    for attempt in range(40):
+    for attempt in range(100 if action == "submit_existing" else 40):
         if attempt:
             time.sleep(30)
         build = api.find_build()
@@ -417,7 +434,7 @@ def publish(config, action):
             raise SystemExit(f"Build {BUILD} needs an export compliance declaration")
         api.submit(build, notes)
         return
-    raise SystemExit(f"App Store Connect is still processing build {BUILD}. Retry submission later.")
+    raise SystemExit(f"App Store Connect is still processing build {BUILD}. Use submit_existing to resume without uploading.")
 
 
 if __name__ == "__main__":
@@ -429,7 +446,7 @@ if __name__ == "__main__":
         build_archive()
     elif action == "export":
         export_package(credentials())
-    elif action in {"upload", "submit"}:
+    elif action in {"upload", "submit", "submit_existing"}:
         publish(credentials(), action)
     else:
         raise SystemExit(f"Unknown action {action}")
