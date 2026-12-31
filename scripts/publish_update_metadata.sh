@@ -55,9 +55,7 @@ if [ "$PLATFORM" == "android" ]; then
         FILENAME="ee.nekoko.nlpa.flavor1-${VFNAME_VERSION}-arm64-v8a.apk"
         APK_PATH="release/v${VFNAME_VERSION}/${FILENAME}"
     elif [ "$VARIANT" == "privileged" ]; then
-        FILENAME="ee.nekoko.nlpa2-${VFNAME_VERSION}.magisk.zip"
-        # For privileged, signature extraction uses the raw APK build output, not the zip
-        APK_PATH="NekokoLPA2/build/app/outputs/flutter-apk/app-arm64-v8a-privileged-release.apk"
+        exec python3 scripts/publish_rooted_update.py "$VERSION"
     else
         echo "Unknown variant: $VARIANT"
         exit 1

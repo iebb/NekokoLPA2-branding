@@ -7,6 +7,10 @@ on:
       - 'release-android'
   workflow_dispatch:
     inputs:
+      repair_module_size:
+        description: Only correct the existing Magisk update size from the latest release
+        type: boolean
+        default: false
       rooted_only:
         description: Build and publish only the full privileged app/module
         type: boolean
@@ -25,10 +29,29 @@ env:
   SENTRY_DSN: https://7e09471da611983f516ee20eae1543d7@sentry.nekoko.it/7
 
 jobs:
+  repair-module-size:
+    if: github.repository == 'iebb/NekokoLPA2-branding' && github.ref == 'refs/heads/master' && inputs.repair_module_size
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Check the published module and correct its download size
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_WORKER_URL: ${{ secrets.UPDATE_WORKER_URL }}
+          UPDATE_WORKER_KEY: ${{ secrets.UPDATE_WORKER_KEY }}
+        run: |
+          version="$(sed -n 's/^version: //p' NekokoLPA2/pubspec.yaml)"
+          python3 scripts/publish_rooted_update.py "$version" --repair-size
+
   build-and-publish:
     name: Build ${{ matrix.variant }}
     # Forks have no signing secrets; skip there instead of failing.
-    if: github.repository == 'iebb/NekokoLPA2-branding'
+    if: github.repository == 'iebb/NekokoLPA2-branding' && !inputs.repair_module_size
     runs-on: ubuntu-latest
     env:
       NLPA_ANDROID_SIGNING_CREDENTIALS_JSON: ${{ secrets.ANDROID_SIGNING_CREDENTIALS_JSON }}
