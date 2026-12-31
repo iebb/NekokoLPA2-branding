@@ -44,6 +44,56 @@ def output(*args):
     return run(*args, stdout=subprocess.PIPE).stdout
 
 
+MIN_SDK = 27
+SDK = "macosx" if IS_MAC else "iphoneos"
+
+
+def sdk_version(name):
+    match = re.fullmatch(rf"{SDK}(\d+(?:\.\d+)*)", name)
+    if not match or int(match[1].split(".")[0]) < MIN_SDK:
+        raise SystemExit(f"Expected {SDK} SDK {MIN_SDK} or later, got {name!r}")
+    return tuple(map(int, match[1].split(".")))
+
+
+def newest_xcode(applications):
+    candidates = {}
+    for entry in applications.glob("Xcode*.app"):
+        # Hosted images may alias Xcode_27.x.app to a beta or release candidate.
+        app = entry.resolve()
+        if not re.fullmatch(r"Xcode(?:[_-]\d+(?:\.\d+)*)?\.app", app.name):
+            continue
+        info = app / "Contents/Info.plist"
+        if not info.is_file() or not (app / "Contents/Developer").is_dir():
+            continue
+        version = plistlib.loads(info.read_bytes()).get("CFBundleShortVersionString", "")
+        if re.fullmatch(r"\d+(?:\.\d+)*", version):
+            candidates[app] = tuple(map(int, version.split(".")))
+    if not candidates or max(candidates.values())[0] < MIN_SDK:
+        raise SystemExit(f"No stable Xcode {MIN_SDK} or newer installed")
+    return max(candidates, key=candidates.get) / "Contents/Developer"
+
+
+def select_sdk():
+    developer = newest_xcode(Path("/Applications"))
+    os.environ["DEVELOPER_DIR"] = str(developer)
+    run("xcodebuild", "-version")
+    name = SDK + output("xcrun", "--sdk", SDK, "--show-sdk-version").decode().strip()
+    sdk_version(name)
+    print(f"Selected {developer} with {name}", flush=True)
+    with Path(os.environ["GITHUB_ENV"]).open("a") as env:
+        print(f"DEVELOPER_DIR={developer}", file=env)
+        print(f"APPLE_DEVICE_SDK={name}", file=env)
+
+
+def check_package_sdk(info):
+    name = info.get("DTSDKName", "")
+    version = sdk_version(name)
+    expected = os.environ.get("APPLE_DEVICE_SDK")
+    if expected and version != sdk_version(expected):
+        raise SystemExit(f"Package SDK {name} does not match selected SDK {expected}")
+    print(f"Verified package SDK {name}", flush=True)
+
+
 def build_archive():
     WORK.mkdir(parents=True, exist_ok=True)
     flavor = json.loads((APP / "scripts/flavors.json").read_text())[FLAVOR]
@@ -204,6 +254,7 @@ def verify_package():
             if FLAVOR != "std" and ("NSMicrophoneUsageDescription" in info or any(
                     "/Frameworks/proletarius_vowifi.framework/" in name for name in ipa.namelist())):
                 raise SystemExit("The lite package still carries Wi-Fi calling")
+    check_package_sdk(info)
     identity = (info["CFBundleIdentifier"], info["CFBundleShortVersionString"], info["CFBundleVersion"])
     if identity != (BUNDLE_ID, VERSION, BUILD):
         raise SystemExit(f"Unexpected package identity {identity}")
@@ -442,7 +493,9 @@ if __name__ == "__main__":
     # only root can read. Keys are safe in TemporaryDirectory, which is 0700.
     os.umask(0o022)
     action = sys.argv[1]
-    if action == "build":
+    if action == "select_sdk":
+        select_sdk()
+    elif action == "build":
         build_archive()
     elif action == "export":
         export_package(credentials())

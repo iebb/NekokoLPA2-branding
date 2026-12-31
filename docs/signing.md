@@ -49,3 +49,15 @@ The build/flavor engines, credentials loader, lineage helper and Play uploader
 are public under `NekokoLPA2/scripts/`. This repository supplies only
 `private/scripts/build_variants.json`, `private/scripts/flavors.json`, the
 artifact manifest and deployment choices.
+
+## Apple SDK selection
+
+For Pro, Lite and 9eSIM, **Publish Apple** selects the newest stable Xcode
+installed on the hosted Xcode 27 image. It checks the device SDK before
+building and compares the exported IPA or PKG's `DTSDKName` with that SDK
+before upload. Both iOS and macOS require SDK 27 or later. If the runner is
+busy, wait for capacity. Do not switch to an older SDK.
+
+Use `action=verify` to build, sign and inspect the packages without uploading
+them. The `submit_existing` action resumes a build already accepted by Apple
+and does not recompile it or change its SDK.

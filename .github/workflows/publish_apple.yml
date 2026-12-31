@@ -26,10 +26,6 @@ on:
       whats_new:
         description: Release notes (required for submit)
         type: string
-      use_macos_26:
-        description: Use a standard hosted macOS 26 runner when the Xcode 27 pool is unavailable
-        type: boolean
-        default: false
       app_tag:
         description: NekokoLPA2 release tag to build, such as v2.10.0+613 (empty for the pinned commit)
         type: string
@@ -44,7 +40,7 @@ jobs:
   apple:
     if: github.ref == 'refs/heads/master'
     # App Store Connect requires the iOS 27 SDK from April 2027.
-    runs-on: ${{ inputs.action == 'submit_existing' && 'ubuntu-latest' || inputs.use_macos_26 && 'macos-26' || 'xcode-27' }}
+    runs-on: ${{ inputs.action == 'submit_existing' && 'ubuntu-latest' || 'xcode-27' }}
     timeout-minutes: 60
     env:
       SIGNING_TARGET: ${{ matrix.target == 'LITE_IOS' && 'NEKOKO_IOS' || matrix.target == 'LITE_MACOS' && 'NEKOKO_MACOS' || matrix.target }}
@@ -56,17 +52,6 @@ jobs:
       group: publish-apple-${{ matrix.target }}
 
     steps:
-      - name: Prefer Xcode 27 on the fallback image
-        if: inputs.use_macos_26 && inputs.action != 'submit_existing'
-        run: |
-          for app in /Applications/Xcode_27.app /Applications/Xcode_27.*.app; do
-            if [[ -d "$app" && "$app" =~ Xcode_27(\.[0-9]+)*\.app$ ]]; then
-              export DEVELOPER_DIR="$app/Contents/Developer"
-              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-              break
-            fi
-          done
-          xcodebuild -version
       - name: Check release inputs
         env:
           PUBLISH_ACTION: ${{ inputs.action }}
@@ -95,6 +80,12 @@ jobs:
           git -C NekokoLPA2 fetch --depth 1 https://github.com/iebb/NekokoLPA2 "refs/tags/$APP_TAG"
           git -C NekokoLPA2 checkout --detach FETCH_HEAD
           git -C NekokoLPA2 log -1 --oneline
+
+      - name: Select the newest stable Xcode and verify the device SDK
+        if: inputs.action != 'submit_existing'
+        env:
+          APPLE_TARGET: ${{ matrix.target }}
+        run: python3 scripts/publish_apple.py select_sdk
 
       - name: Read the Flutter version from the app
         if: inputs.action != 'submit_existing'

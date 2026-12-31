@@ -1,9 +1,12 @@
 import importlib.util
 import json
 import os
+import plistlib
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -155,3 +158,48 @@ class ExistingUploadTest(unittest.TestCase):
             api.submit.assert_called_once_with(build, 'Notes')
             run.assert_not_called()
             verify.assert_not_called()
+
+
+class AppleSDKTest(unittest.TestCase):
+    def test_newest_stable_xcode_by_version_skips_preview_aliases(self):
+        m = load()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, version in [('Xcode', '27.1'), ('Xcode_27.9', '27.9'),
+                                  ('Xcode_27.10', '27.10'), ('Xcode_28_beta', '28.0'),
+                                  ('Xcode_28_Release_Candidate', '28.0')]:
+                contents = root / (name + '.app') / 'Contents'
+                (contents / 'Developer').mkdir(parents=True)
+                (contents / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleShortVersionString': version}))
+            (root / 'Xcode_28.app').symlink_to(root / 'Xcode_28_Release_Candidate.app')
+            self.assertEqual(m.newest_xcode(root), root.resolve() / 'Xcode_27.10.app/Contents/Developer')
+
+    def test_no_fallback_to_xcode_26(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contents = Path(tmp) / 'Xcode.app/Contents'
+            (contents / 'Developer').mkdir(parents=True)
+            (contents / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleShortVersionString': '26.6'}))
+            with self.assertRaisesRegex(SystemExit, 'No stable Xcode'):
+                load().newest_xcode(Path(tmp))
+
+    def test_all_targets_require_matching_device_sdk(self):
+        for target in ['ESIM9_IOS', 'NEKOKO_IOS', 'LITE_IOS', 'NEKOKO_MACOS', 'LITE_MACOS']:
+            m = load(target)
+            sdk = 'macosx' if target.endswith('_MACOS') else 'iphoneos'
+            with self.subTest(target=target), patch.dict(os.environ, APPLE_DEVICE_SDK=sdk + '27.3'):
+                m.check_package_sdk({'DTSDKName': sdk + '27.3'})
+                for value in ['', sdk + '26.5', sdk + '27.1', 'iphonesimulator27.3']:
+                    with self.assertRaises(SystemExit):
+                        m.check_package_sdk({'DTSDKName': value})
+
+    def test_exported_ipa_is_checked_before_upload(self):
+        m = load('ESIM9_IOS')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'EXPORT', Path(tmp)):
+            with ZipFile(Path(tmp) / 'Runner.ipa', 'w') as ipa:
+                ipa.writestr('Payload/Runner.app/Info.plist', plistlib.dumps({
+                    'CFBundleIdentifier': m.BUNDLE_ID, 'CFBundleShortVersionString': m.VERSION,
+                    'CFBundleVersion': m.BUILD, 'DTSDKName': 'iphoneos26.5',
+                }))
+                ipa.writestr('Payload/Runner.app/Frameworks/App.framework/App', m.ENDPOINT)
+            with self.assertRaisesRegex(SystemExit, 'iphoneos26.5'):
+                m.verify_package()
