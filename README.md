@@ -2,14 +2,15 @@
 
 The branding and release overlay for NekokoLPA2. The complete application is the
 public repository, checked out here as the `NekokoLPA2/` submodule; this
-repository holds brand assets and thin release/deployment orchestration. Signing
+repository holds brand assets, the Pro test reader and release orchestration. Signing
 keystores are not in it: they are encrypted Actions secrets (see
 [docs/signing.md](docs/signing.md)).
 
 The default app, update selection and release-feed publisher are open in NekokoLPA2.
 All provider plugins, including 3HK, eSIM.cc and eSIM.gg, core readers and update
-logic are public. There is no private Dart application code. Community is an Android
-variant name; Windows, macOS and Linux use the NLPA Pro name.
+logic are public. The [vEUICC test reader](docs/veuicc.md) is a Pro-only
+overlay plugin managed in Settings. Community is an Android variant name.
+Windows, macOS and Linux use the NLPA Pro name.
 Shared build/flavor engines, Windows installer tools, lineage signing, Play uploading and the update/config service are also public. This repository supplies brand manifests and deployment choices. See [the migration audit](docs/public-migration.md).
 
 ## Structure
@@ -18,7 +19,7 @@ Shared build/flavor engines, Windows installer tools, lineage signing, Play uplo
 NekokoLPA2-branding/  (https://github.com/iebb/NekokoLPA2-branding)
 ├── NekokoLPA2/            # The app: the public repository (git@github.com:iebb/NekokoLPA2.git)
 ├── private/               # Overlay laid over NekokoLPA2/:
-│                          #   brand manifests, icons, platform identities, Apple release settings
+│                          #   branding, platform identities, Pro vEUICC plugin
 ├── scripts/
 │   ├── assemble.sh        # Lay private/ over NekokoLPA2/ (--link, --copy, --unlink)
 │   └── update_public.sh   # Point NekokoLPA2/ at public master

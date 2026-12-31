@@ -1,6 +1,6 @@
 # Remaining private boundary
 
-The app has no private Dart feature code. Providers (3HK, eSIM.cc, eSIM.gg), TYBLE, desktop VoWiFi/SMS, SIM probes, Android OMAPI and the normal/rooted app behavior are maintained in NekokoLPA2.
+The [Pro vEUICC test reader](veuicc.md) uses the overlay plugin interface. Providers (3HK, eSIM.cc, eSIM.gg), TYBLE, desktop VoWiFi/SMS, SIM probes, Android OMAPI and the normal/rooted app behavior are maintained in NekokoLPA2.
 
 ## This migration
 
@@ -25,7 +25,7 @@ Public Community and rooted Community builds use the committed public key withou
 
 ## What remains, and the next reduction
 
-This repository contains artwork, branded platform projects, brand configuration and release/deployment orchestration. Key material is only in encrypted Actions secrets. No application feature needs to remain private.
+This repository contains artwork, branded platform projects, brand configuration and release/deployment orchestration. The Pro vEUICC plugin also lives here. App signing keys are held in encrypted Actions secrets. Users supply their own lab eUICC credentials at runtime.
 
 The next substantial reduction would replace whole Android Gradle and Apple Xcode project overlays with generated projects driven by those brand manifests. That requires validating every package/bundle identity, entitlements, signing choice and upgrade path. Artwork could also be generated from a smaller set of original sources after verifying that all current variants render identically. These changes are separate from moving shared source and have not been claimed complete here.
 

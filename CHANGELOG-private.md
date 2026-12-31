@@ -4,6 +4,11 @@ All notable changes to NekokoLPA2 will be documented in this file.
 
 ## [Unreleased]
 
+## [3.0.3+620] - 2026-12-31
+
+### Added
+- NLPA Pro can import SGP.26 test identities in Settings and manage software eUICCs using Dart. Test signing keys and applet data are readable on disk and can be exported together.
+
 ### Changed
 - TYBLE readers, experimental desktop VoWiFi/SMS and SIM probing now live in public NekokoLPA2, together with their tests. Removed their duplicate private overlay files.
 

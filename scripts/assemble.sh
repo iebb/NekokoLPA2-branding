@@ -4,7 +4,7 @@
 #
 # The app is NekokoLPA2/, a submodule holding the open-source repository.
 # private/ mirrors its tree and holds only what is not public: branding,
-# flavors, signing and release scripts. All application plugins are public.
+# flavors, signing, release scripts and the Pro test reader plugin.
 # A file in private/ is added to the app, or replaces the public file at the
 # same path. Private code reaches the app only through plugin hooks, so the
 # overlay never edits a public file in place.
@@ -14,7 +14,7 @@
 #   scripts/assemble.sh --copy    CI: copy private/ into NekokoLPA2/
 #   scripts/assemble.sh --unlink  undo --link
 #
-# Both modes regenerate the assembled app registry. All current plugins are public.
+# Both modes regenerate the assembled app registry, including overlay plugins.
 # After --link, work in NekokoLPA2/: its git sees only public changes, which
 # are committed and pushed there; private files are edited through the links
 # and committed here. Re-run --link after adding or removing a private file.
@@ -35,6 +35,17 @@ fi
 overlay_files() {
     # Untracked files too, so a new private file links before it is committed.
     (cd "$OVERLAY" && git ls-files --cached --others --exclude-standard)
+}
+
+# Historical Apple releases are assembled against their original public tag.
+# Keep the Pro reader out of tags
+# predating the reader plugin API. Unlink still removes every overlay link.
+compatible_overlay_files() {
+    if grep -q 'get readerAdapters' "$APP/lib/plugins/plugin_base.dart"; then
+        overlay_files
+    else
+        overlay_files | grep -Ev '^(lib/plugins/veuicc_plugin[.]dart$|lib/veuicc/|test/veuicc/)'
+    fi
 }
 
 exclude_file() {
@@ -100,7 +111,7 @@ case "${1:-}" in
             rm -f "$target"
             ln -s "$(python3 -c 'import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' \
                 "$OVERLAY/$rel" "$(dirname "$target")")" "$target"
-        done < <(overlay_files)
+        done < <(compatible_overlay_files)
         {
             echo "$MARK_BEGIN"
             printf '%s\n' "${excluded[@]}"
@@ -108,16 +119,16 @@ case "${1:-}" in
         } >> "$(exclude_file)"
         git -C "$APP" update-index --skip-worktree -- "$REGISTRY"
         regenerate_registry
-        echo "Linked $(overlay_files | wc -l | tr -d ' ') private files into NekokoLPA2/."
+        echo "Linked $(compatible_overlay_files | wc -l | tr -d ' ') private files into NekokoLPA2/."
         ;;
     --copy)
         while IFS= read -r rel; do
             mkdir -p "$(dirname "$APP/$rel")"
             rm -f "$APP/$rel"
             cp -p "$OVERLAY/$rel" "$APP/$rel"
-        done < <(overlay_files)
+        done < <(compatible_overlay_files)
         regenerate_registry
-        echo "Copied $(overlay_files | wc -l | tr -d ' ') private files into NekokoLPA2/."
+        echo "Copied $(compatible_overlay_files | wc -l | tr -d ' ') private files into NekokoLPA2/."
         ;;
     --unlink)
         unlink_overlay
